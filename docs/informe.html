@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<title>Informe S13 AP10 · AndesBloom</title>
+<style>
+  @page { size: A4; margin: 15mm 14mm 16mm 14mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 10.4pt;
+    line-height: 1.45;
+    color: #1b2433;
+    background: #ffffff;
+  }
+  h1, h2, h3 { color: #10233f; margin: 0 0 6px; line-height: 1.2; }
+  h1 { font-size: 22pt; }
+  h2 {
+    font-size: 14.5pt;
+    margin-top: 18px;
+    padding-bottom: 4px;
+    border-bottom: 2px solid #d9e2f0;
+  }
+  h3 { font-size: 11.5pt; margin-top: 12px; }
+  p { margin: 5px 0 8px; text-align: justify; }
+  ul, ol { margin: 4px 0 10px 18px; padding: 0; }
+  li { margin: 2px 0; }
+  code, pre { font-family: Consolas, "Courier New", monospace; }
+  code { font-size: 9pt; background: #f1f4f9; padding: 1px 4px; border-radius: 3px; }
+  pre {
+    font-size: 8.2pt;
+    line-height: 1.35;
+    background: #0f1724;
+    color: #e7eefc;
+    padding: 9px 11px;
+    border-radius: 6px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 6px 0 10px;
+  }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 9.3pt; }
+  th, td { border: 1px solid #cfd8e6; padding: 5px 6px; vertical-align: top; }
+  th { background: #eaf0fa; color: #10233f; text-align: left; }
+  tr:nth-child(even) td { background: #f8fafd; }
+  .cover {
+    height: 252mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    page-break-after: always;
+    border-top: 10px solid #10233f;
+    padding-top: 18mm;
+  }
+  .cover .kicker { color: #2f6b4f; font-weight: 700; letter-spacing: .14em; font-size: 9pt; text-transform: uppercase; }
+  .cover h1 { font-size: 34pt; margin: 10px 0 4px; line-height: 1.05; }
+  .cover .subtitle { font-size: 15pt; color: #40506b; margin-bottom: 24px; }
+  .cover .case { font-size: 12.5pt; color: #1b2433; margin-top: 14px; }
+  .cover .meta { font-size: 10.5pt; line-height: 1.9; }
+  .cover .meta b { display: inline-block; min-width: 42mm; color: #40506b; }
+  .cover .footer { font-size: 9pt; color: #6a7a93; border-top: 1px solid #d9e2f0; padding-top: 8px; }
+  .badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
+  .badge { background: #eef5ef; color: #23573f; border: 1px solid #b9d8c6; border-radius: 999px; padding: 3px 10px; font-size: 8.8pt; font-weight: 600; }
+  .callout { background: #f4f7fc; border-left: 4px solid #2f6b4f; padding: 8px 11px; margin: 8px 0 10px; font-size: 9.6pt; }
+  .evidence {
+    border: 1px dashed #94a3b8;
+    border-radius: 6px;
+    padding: 8px 10px;
+    background: #fbfdff;
+    margin: 8px 0 12px;
+    page-break-inside: avoid;
+  }
+  .evidence-title { font-size: 8.6pt; font-weight: 700; color: #2f6b4f; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 3px; }
+  .evidence p, .evidence li { font-size: 9.4pt; }
+  .pending { color: #9a3412; font-style: italic; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .diagram { width: 100%; border: 1px solid #d9e2f0; border-radius: 6px; margin: 4px 0 4px; }
+  .caption { font-size: 8.5pt; color: #5b6b85; text-align: center; margin: 0 0 10px; }
+  .page-break { page-break-before: always; }
+  .small { font-size: 8.8pt; color: #5b6b85; }
+  .kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0 14px; }
+  .kpi div { background: #10233f; color: #ffffff; border-radius: 6px; padding: 8px; text-align: center; }
+  .kpi b { display: block; font-size: 15pt; }
+  .kpi span { font-size: 8pt; color: #c9d6ea; }
+</style>
+</head>
+<body>
+
+<!-- ============================ PORTADA ============================ -->
+<section class="cover">
+  <div>
+    <p class="kicker">OAS · Orquestadores y Automatización de Software · S13 AP10</p>
+    <h1>AndesBloom</h1>
+    <p class="subtitle">Arquitectura cloud en AWS con microservicios, EKS y RDS</p>
+    <p class="case">
+      Floristería online para Lima: catálogo, pedidos y pagos simulados sobre
+      Amazon EKS, con frontend en S3 + CloudFront, base de datos privada en RDS,
+      infraestructura 100 % en Terraform, CI/CD con GitHub Actions y monitoreo
+      con CloudWatch + SNS.
+    </p>
+    <div class="badge-row">
+      <span class="badge">3 microservicios</span>
+      <span class="badge">Amazon EKS 1.33</span>
+      <span class="badge">RDS PostgreSQL 16</span>
+      <span class="badge">CloudFront + OAC</span>
+      <span class="badge">Terraform + OIDC</span>
+    </div>
+  </div>
+  <div class="meta">
+    <div><b>Estudiante</b> Gregori Mitchel Ormeño Sánchez</div>
+    <div><b>Código</b> ____________________</div>
+    <div><b>Curso</b> OAS — Orquestadores y Automatización de Software</div>
+    <div><b>Actividad</b> S13 · AP10 · Práctica calificada final</div>
+    <div><b>Región AWS</b> us-east-1</div>
+    <div><b>Repositorio</b> github.com/GregoriOrmenoDev/oas-final-ormeno</div>
+    <div><b>Video</b> ____________________</div>
+    <div><b>Fecha</b> 4 de diciembre de 2026</div>
+  </div>
+  <div class="footer">
+    Informe de la práctica: caso, diagrama, evidencias de las 6 fases, ADR,
+    registro de créditos y lecciones aprendidas.
+  </div>
+</section>
+
+<!-- ============================ RESUMEN ============================ -->
+<h2>Resumen de cumplimiento</h2>
+<table>
+  <tr><th style="width:34%">Requisito</th><th>Implementación</th><th style="width:14%">Estado</th></tr>
+  <tr><td>Caso y 4+ casos de uso</td><td>AndesBloom; 5 casos demostrables, uno recorre 3 microservicios</td><td>✔</td></tr>
+  <tr><td>3+ microservicios REST</td><td><code>catalog-service</code>, <code>order-service</code>, <code>payment-service</code> con <code>/health</code></td><td>✔</td></tr>
+  <tr><td>Comunicación por Service K8s</td><td><code>order-service</code> llama a <code>catalog-service:80</code> y <code>payment-service:80</code></td><td>✔</td></tr>
+  <tr><td>Docker multi-stage sin root</td><td>Node 22 Alpine, usuario <code>app</code>; frontend nginx unprivileged (UID 101)</td><td>✔</td></tr>
+  <tr><td>RDS privado, un dueño por tabla</td><td>PostgreSQL 16 Single-AZ; esquemas <code>catalog</code>, <code>orders</code>, <code>payments</code></td><td>✔</td></tr>
+  <tr><td>Frontend S3 + CloudFront (OAC)</td><td>Bucket privado; <code>/api/*</code> hacia el ALB; un solo dominio</td><td>✔</td></tr>
+  <tr><td>VPC 2 AZ + EKS + Ingress</td><td>Subredes públicas/privadas; ALB Controller; HPA y PDB</td><td>✔</td></tr>
+  <tr><td>Terraform 100 % + estado remoto</td><td>S3 versionado/cifrado, <code>use_lockfile = true</code></td><td>✔</td></tr>
+  <tr><td>Secretos en Secrets Manager</td><td>RDS generado por Terraform; ESO sincroniza al clúster</td><td>✔</td></tr>
+  <tr><td>CI/CD con OIDC</td><td>GitHub Actions: build, push a ECR y <code>kubectl set image</code></td><td>✔</td></tr>
+  <tr><td>HPA + 2 alarmas SNS</td><td>HPA 2–6 réplicas; 4 alarmas CloudWatch con correo</td><td>✔</td></tr>
+  <tr><td>Costos y limpieza</td><td>2 × t3.small, 1 NAT, RDS micro 20 GB; <code>terraform destroy</code></td><td>✔</td></tr>
+</table>
+
+<div class="callout">
+  <b>Alcance del documento.</b> Las secciones de evidencias se completan con las
+  capturas y salidas reales de la sesión de AWS. El repositorio contiene el
+  código, los manifiestos y los scripts para recrear todo desde cero.
+</div>
+
+<!-- ============================ 1. CASO ============================ -->
+<h2 class="page-break">1. Caso de negocio</h2>
+
+<h3>1.1 El problema</h3>
+<p>
+AndesBloom es una floristería de Lima que vende ramos, arreglos y plantas por
+encargo. Hoy trabaja con WhatsApp y una hoja de cálculo: los clientes preguntan
+por catálogo, disponibilidad y precio uno por uno; la dueña anota los pedidos a
+mano y coordina el pago por transferencia. En campañas como Día de la Madre o
+San Valentín el volumen se multiplica, los mensajes se pierden y se venden
+flores que ya no hay en stock.
+</p>
+<p>
+El sistema debe dar una vitrina web pública y rápida, un registro confiable de
+pedidos, un pago simulado que confirme el total y una operación que resista
+picos de tráfico sin intervención manual. La información debe quedar privada:
+credenciales fuera del código y la base de datos sin acceso desde Internet.
+</p>
+
+<h3>1.2 Usuarios y necesidades</h3>
+<table>
+  <tr><th style="width:22%">Usuario</th><th>Necesidad</th><th style="width:28%">Cómo la resuelve el sistema</th></tr>
+  <tr><td>Cliente final (B2C)</td><td>Ver catálogo actualizado, precio y stock; armar y confirmar un pedido desde el celular.</td><td>Frontend en CloudFront; catálogo y pedidos por API; pago simulado inmediato.</td></tr>
+  <tr><td>Operadora de la floristería</td><td>Actualizar cantidades y consultar los pedidos del día.</td><td><code>PUT /api/products/:id/stock</code> y listado de pedidos con detalle.</td></tr>
+  <tr><td>Dueña / administradora</td><td>Saber qué se vendió, qué quedó sin pago y si el servicio está disponible.</td><td>Estados de pedido, pagos registrados, alarmas de CloudWatch y HPA.</td></tr>
+</table>
+
+<h3>1.3 Casos de uso</h3>
+<table>
+  <tr><th style="width:5%">#</th><th style="width:24%">Caso de uso</th><th>Flujo</th><th style="width:16%">Microservicios</th></tr>
+  <tr><td>1</td><td>Explorar el catálogo</td><td>CloudFront → ALB → <code>catalog-service</code> → RDS; muestra nombre, precio y stock.</td><td>1</td></tr>
+  <tr><td>2</td><td>Crear un pedido</td><td>El cliente confirma el carrito; <code>order-service</code> valida stock en catálogo, descuenta y cobra en pagos; el pedido queda <code>paid</code>.</td><td><b>3</b> (cumple el mínimo de 2)</td></tr>
+  <tr><td>3</td><td>Consultar un pedido</td><td>Búsqueda por ID; devuelve ítems, total, estado y pago.</td><td>1</td></tr>
+  <tr><td>4</td><td>Actualizar stock</td><td>La operadora registra unidades; el catálogo y los pedidos posteriores lo reflejan.</td><td>1</td></tr>
+  <tr><td>5</td><td>Verificar la versión</td><td>La insignia del frontend consulta <code>/api/version</code>; evidencia el cambio del pipeline.</td><td>1</td></tr>
+</table>
+
+<h3>1.4 Tabla de microservicios</h3>
+<table>
+  <tr><th style="width:19%">Microservicio</th><th style="width:25%">Responsabilidad</th><th>Endpoints</th><th style="width:19%">Datos que posee</th></tr>
+  <tr><td><code>catalog-service</code></td><td>Catálogo y stock</td><td><code>GET /api/products</code><br><code>GET /api/products/:id</code><br><code>POST /api/products</code><br><code>PUT /api/products/:id/stock</code><br><code>GET /api/version</code><br><code>GET /health</code></td><td>Esquema <code>catalog</code>: tabla <code>products</code></td></tr>
+  <tr><td><code>order-service</code></td><td>Registro y consulta de pedidos</td><td><code>GET /api/orders</code><br><code>GET /api/orders/:id</code><br><code>POST /api/orders</code><br><code>GET /health</code></td><td>Esquema <code>orders</code>: <code>orders</code>, <code>order_items</code></td></tr>
+  <tr><td><code>payment-service</code></td><td>Pago simulado y consulta</td><td><code>GET /api/payments</code><br><code>GET /api/payments/:id</code><br><code>POST /api/payments</code><br><code>GET /health</code></td><td>Esquema <code>payments</code>: tabla <code>payments</code></td></tr>
+</table>
+
+<!-- ============================ 2. DIAGRAMA ============================ -->
+<h2 class="page-break">2. Arquitectura y componentes</h2>
+
+<img class="diagram" src="arquitectura.png" alt="Diagrama de arquitectura AndesBloom en AWS" />
+<p class="caption">Figura 1. Arquitectura desplegada: CloudFront (OAC), VPC con 2 AZ, EKS, RDS privado, ECR, Secrets Manager, CloudWatch y SNS.</p>
+
+<h3>2.1 Flujo de una petición</h3>
+<ol>
+  <li>El navegador entra a <code>https://&lt;id&gt;.cloudfront.net</code>. CloudFront sirve <code>index.html</code>, CSS y JS desde el bucket S3 privado usando OAC.</li>
+  <li>El frontend llama a <code>/api/products</code>. CloudFront envía ese path al ALB (sin caché) y el Ingress lo enruta al Service <code>catalog-service</code>.</li>
+  <li>Para crear un pedido, el ALB envía <code>/api/orders</code> a <code>order-service</code>, que por HTTP consulta stock a <code>catalog-service</code> y cobra a <code>payment-service</code> usando sus Services ClusterIP.</li>
+  <li>Cada servicio escribe solo en su esquema de RDS. La base no es pública y solo acepta 5432 desde el security group del clúster.</li>
+  <li>CloudWatch recolecta métricas de RDS y del ALB; las alarmas publican en SNS y SNS envía el correo.</li>
+  <li>GitHub Actions asume un rol OIDC, construye las imágenes, las publica en ECR y actualiza los Deployments.</li>
+</ol>
+
+<h3>2.2 Tabla de componentes</h3>
+<table>
+  <tr><th style="width:21%">Componente</th><th style="width:22%">Servicio AWS</th><th>Por qué se eligió</th></tr>
+  <tr><td>Dominio y CDN</td><td>CloudFront + OAC</td><td>HTTPS y caché global; el bucket S3 permanece privado y solo CloudFront lo lee.</td></tr>
+  <tr><td>Entrada de API</td><td>Application Load Balancer</td><td>Un solo ALB enruta por path a los tres Services y hace health checks.</td></tr>
+  <tr><td>Orquestación</td><td>Amazon EKS + node group</td><td>Rolling updates, probes, HPA, PDB y aislamiento por namespace.</td></tr>
+  <tr><td>Microservicios</td><td>3 Deployments + Services</td><td>Responsabilidad única, escalado independiente y comunicación por red.</td></tr>
+  <tr><td>Base de datos</td><td>RDS PostgreSQL 16</td><td>Administrada, privada, con un esquema por servicio y costo controlado.</td></tr>
+  <tr><td>Imágenes</td><td>Amazon ECR</td><td>Versiones por commit, escaneo al push y lifecycle de 10 imágenes.</td></tr>
+  <tr><td>Secretos</td><td>AWS Secrets Manager</td><td>Credenciales generadas y rotables; el clúster las sincroniza con ESO.</td></tr>
+  <tr><td>Frontend</td><td>S3 privado + CloudFront</td><td>Estático, barato y sin servidor que mantener.</td></tr>
+  <tr><td>CI/CD</td><td>GitHub Actions + OIDC</td><td>Sin llaves de acceso; trazabilidad por SHA del commit.</td></tr>
+  <tr><td>Monitoreo</td><td>CloudWatch + SNS</td><td>Alarmas de CPU, almacenamiento, conexiones y errores 5XX con aviso por correo.</td></tr>
+  <tr><td>Red</td><td>VPC, subredes, NAT, IGW</td><td>Nodos y RDS privados; un solo NAT para controlar el costo.</td></tr>
+  <tr><td>Costos</td><td>AWS Budget</td><td>Alerta al 80 % de 10 USD mensuales.</td></tr>
+</table>
+
+<!-- ============================ 3. FASE 1 ============================ -->
+<h2 class="page-break">3. Fase 1 · Caso y diseño</h2>
+<p>
+El caso se publicó en los comentarios de Classroom con el nombre
+<b>AndesBloom</b>. El diseño partió de tres capacidades del negocio (catálogo,
+pedidos y pagos) y de un frontend estático. El diagrama se elaboró en draw.io
+con los iconos oficiales de AWS y se mantiene como archivo editable en
+<code>docs/arquitectura.drawio</code>.
+</p>
+
+<div class="evidence">
+  <div class="evidence-title">Evidencia 1.1 · Publicación del caso en Classroom</div>
+  <p class="pending">Pendiente: captura del comentario con el nombre AndesBloom y la fecha.</p>
+</div>
+
+<div class="evidence">
+  <div class="evidence-title">Evidencia 1.2 · Diagrama editable y exportado</div>
+  <p>Archivos entregados: <code>docs/arquitectura.drawio</code> (editable) y
+  <code>docs/arquitectura.png</code> (imagen). La figura 1 de este informe es la
+  exportación del diagrama.</p>
+</div>
+
+<h3>3.1 Decisiones de diseño iniciales</h3>
+<ul>
+  <li>Tres servicios por capacidad de negocio, no por capa técnica.</li>
+  <li>Una sola instancia RDS con tres esquemas para respetar el límite de costo.</li>
+  <li>Un único punto de entrada: CloudFront + ALB + Ingress por rutas.</li>
+  <li>Todo recreable: VPC, clúster, base, repositorios, alarmas y frontend en Terraform.</li>
+</ul>
+
+<!-- ============================ 4. FASE 2 ============================ -->
+<h2 class="page-break">4. Fase 2 · Microservicios y Docker</h2>
+<p>
+Cada servicio es una API Node.js + Express que lee toda su configuración de
+variables de entorno (<code>DB_HOST</code>, <code>DB_PORT</code>,
+<code>DB_NAME</code>, <code>DB_USER</code>, <code>DB_PASSWORD</code>,
+<code>CATALOG_URL</code>, <code>PAYMENT_URL</code>, <code>APP_VERSION</code>).
+Los Dockerfiles son multi-stage: una etapa instala dependencias y otra copia
+solo lo necesario, crea un usuario sin privilegios y ejecuta como ese usuario.
+</p>
+
+<table>
+  <tr><th>Servicio</th><th>Etapas del Dockerfile</th><th>Usuario</th><th>Puerto</th></tr>
+  <tr><td><code>catalog-service</code></td><td><code>deps</code> (npm install) → <code>runtime</code> (node:22-alpine)</td><td><code>app</code></td><td>3000</td></tr>
+  <tr><td><code>order-service</code></td><td><code>deps</code> → <code>runtime</code></td><td><code>app</code></td><td>3000</td></tr>
+  <tr><td><code>payment-service</code></td><td><code>deps</code> → <code>runtime</code></td><td><code>app</code></td><td>3000</td></tr>
+  <tr><td><code>frontend</code></td><td><code>build</code> (valida JS) → nginx unprivileged</td><td><code>nginx</code> (UID 101)</td><td>8080</td></tr>
+</table>
+
+<p>
+En local, <code>docker-compose.yml</code> levanta un PostgreSQL 16 y los cuatro
+contenedores. Los casos de uso se prueban contra <code>http://localhost:8080</code>
+con las mismas rutas que luego usa CloudFront.
+</p>
+
+<div class="evidence">
+  <div class="evidence-title">Evidencia 2.1 · <code>docker compose ps</code> con todo en ejecución</div>
+  <pre>PENDIENTE: pegar la salida de `docker compose ps` (5 contenedores healthy).</pre>
+</div>
+
+<div class="evidence">
+  <div class="evidence-title">Evidencia 2.2 · Caso de uso funcionando en local</div>
+  <pre>PENDIENTE: pegar la respuesta de POST /api/orders y el stock actualizado.</pre>
+</div>
+
+<h3>4.1 Comunicación entre servicios</h3>
+<p>
+<code>order-service</code> resuelve los productos con
+<code>GET http://catalog-service:80/api/products/:id</code> y descuenta stock con
+<code>PUT .../stock</code>; luego cobra con
+<code>POST http://payment-service:80/api/payments</code>. En Docker Compose los
+hostnames son los nombres de servicio; en Kubernetes son los nombres de los
+<code>Service</code> ClusterIP. El código no cambia entre ambos entornos.
+</p>
+
+<!-- ============================ 5. FASE 3 ============================ -->
+<h2 class="page-break">5. Fase 3 · Infraestructura con Terraform</h2>
+<p>
+Toda la infraestructura está en <code>infra/</code>. El estado remoto se crea
+con <code>infra/bootstrap</code> (bucket S3 versionado, cifrado y con acceso
+público bloqueado) y se configura con <code>backend.hcl</code>:
+</p>
+<pre>terraform {
+  backend "s3" {}
+}
+
+# backend.hcl (generado, no versionado)
+bucket       = "oas-ap10-ormeno-tfstate-&lt;account&gt;"
+key          = "ap10/terraform.tfstate"
+region       = "us-east-1"
+encrypt      = true
+use_lockfile = true</pre>
+
+<p>
+El archivo principal crea VPC (2 AZ, subredes públicas/privadas, IGW, un NAT),
+EKS 1.33 con node group de 2 × t3.small, RDS PostgreSQL 16 privado
+(db.t4g.micro, 20 GB gp3, Single-AZ), un repositorio ECR por servicio, bucket
+S3 + CloudFront con OAC, tema SNS, cuatro alarmas de CloudWatch, Secrets
+Manager y el presupuesto opcional de 10 USD.
+</p>
+
+<div class="evidence">
+  <div class="evidence-title">Evidencia 3.1 · <code>terraform apply</code> exitoso</div>
+  <pre>PENDIENTE: pegar el resumen de `terraform apply` (Apply complete! Resources: N added).</pre>
+</div>
+
+<div class="evidence">
+  <div class="evidence-title">Evidencia 3.2 · RDS privado</div>
+  <p class="pending">Pendiente: captura de RDS con “Publicly accessible: No” y la subred privada.</p>
+</div>
+
+<h3>5.1 Seguridad de red y secretos</h3>
+<ul>
+  <li>RDS en subredes privadas; security group de 5432 solo desde el security group del clúster.</li>
+  <li>Nodos en subredes privadas; salida a Internet por un único NAT Gateway.</li>
+  <li>Contraseña de RDS generada con <code>random_password</code> y guardada en Secrets Manager; nunca aparece en Git.</li>
+  <li>Bucket del frontend con acceso público bloqueado; política que solo permite a CloudFront vía OAC.</li>
+</ul>
+
+<!-- ============================ 6. FASE 4 ============================ -->
+<h2 class="page-break">6. Fase 4 · Despliegue en EKS</h2>
+<p>
+Se publicaron las imágenes con tag <code>v1.0.0</code> en ECR y se aplicaron los
+manifiestos de <code>k8s/</code> renderizados con los valores reales
+(repositorio, tag y host de RDS). Cada Deployment declara
+<code>requests/limits</code>, <code>startupProbe</code>,
+<code>readinessProbe</code> y <code>livenessProbe</code> sobre <code>/health</code>,
+<code>securityContext</code> sin root, <code>readOnlyRootFilesystem</code> y
+<code>capabilities.drop: ALL</code>. El Ingress crea un ALB con rutas
+<code>/api/products</code>, <code>/api/version</code>, <code>/api/orders</code> y
+<code>/api/payments</code>.
+</p>
+
+<div class="grid-2">
+  <div class="evidence">
+    <div class="evidence-title">Evidencia 4.1 · <code>kubectl get all</code></div>
+    <pre>PENDIENTE</pre>
+  </div>
+  <div class="evidence">
+    <div class="evidence-title">Evidencia 4.2 · <code>kubectl get ingress</code></div>
+    <pre>PENDIENTE</pre>
+  </div>
+</div>
+
+<div class="evidence">
+  <div class="evidence-title">Evidencia 4.3 · Casos de uso en la URL de CloudFront</div>
+  <p class="pending">Pendiente: capturas del catálogo, pedido confirmado y consulta de pedido en <code>https://&lt;id&gt;.cloudfront.net</code>.</p>
+</div>
+
+<h3>6.1 Escalado y disponibilidad</h3>
+<p>
+<code>catalog-service</code> y <code>order-service</code> tienen HPA de 2 a 6
+réplicas con objetivo de 60 % de CPU. Los tres servicios tienen PDB
+<code>minAvailable: 1</code> y <code>topologySpreadConstraints</code> por zona,
+para que un <code>kubectl drain</code> no corte el servicio. El frontend se
+sincroniza al bucket S3 y CloudFront invalida <code>/*</code>.
+</p>
+
+<!-- ============================ 7. FASE 5 ============================ -->
+<h2 class="page-break">7. Fase 5 · CI/CD con GitHub Actions</h2>
+<p>
+El workflow <code>.github/workflows/deploy.yml</code> se dispara en cada push a
+<code>main</code>. Un job de preflight verifica que exista la variable
+<code>AWS_ROLE_ARN</code>; luego una matriz construye las tres imágenes con tag
+<code>sha-&lt;7&gt;</code>, las sube a ECR y el job de despliegue actualiza los
+Deployments con <code>kubectl set image</code>, espera el rollout y sincroniza el
+frontend. La autenticación es OIDC: no hay llaves de acceso en GitHub.
+</p>
+
+<div class="evidence">
+  <div class="evidence-title">Evidencia 5.1 · Pipeline exitoso</div>
+  <p class="pending">Pendiente: captura de la ejecución en verde con los jobs build y deploy.</p>
+</div>
+
+<div class="evidence">
+  <div class="evidence-title">Evidencia 5.2 · Cambio visible antes/después</div>
+  <p class="pending">Pendiente: captura del commit, la nueva versión en <code>/api/version</code> y el frontend mostrando el cambio.</p>
+</div>
+
+<h3>7.1 Configuración del repositorio</h3>
+<pre>Settings → Variables:
+  AWS_ROLE_ARN                  = arn:aws:iam::&lt;account&gt;:role/andesbloom-eks-github-actions
+  FRONTEND_BUCKET               = &lt;output frontend_bucket&gt;
+  CLOUDFRONT_DISTRIBUTION_ID    = &lt;output cloudfront_distribution_id&gt;</pre>
+
+<div class="callout">
+  En una cuenta con permisos IAM, <code>create_github_oidc = true</code> crea el
+  proveedor OIDC, el rol con confianza limitada al repositorio y el acceso al
+  clúster. En el laboratorio Vocareum, si la creación de roles está bloqueada, el
+  preflight deja el repositorio en verde y se documenta la limitación; el diseño
+  del pipeline no cambia.
+</div>
+
+<!-- ============================ 8. FASE 6 ============================ -->
+<h2 class="page-break">8. Fase 6 · Monitoreo, carga, costo y limpieza</h2>
+<p>
+Terraform crea cuatro alarmas de CloudWatch conectadas al tema SNS
+<code>ap10-andesbloom-alerts</code>, con suscripción de correo:
+</p>
+<table>
+  <tr><th>Alarma</th><th>Métrica / umbral</th><th>Acción</th></tr>
+  <tr><td><code>ap10-andesbloom-rds-cpu-alta</code></td><td>RDS CPUUtilization &gt; 70 % / 5 min</td><td>SNS → correo</td></tr>
+  <tr><td><code>ap10-andesbloom-rds-storage-bajo</code></td><td>FreeStorageSpace &lt; 2 GB</td><td>SNS → correo</td></tr>
+  <tr><td><code>ap10-andesbloom-rds-conexiones-altas</code></td><td>DatabaseConnections &gt; 80</td><td>SNS → correo</td></tr>
+  <tr><td><code>ap10-andesbloom-alb-5xx</code></td><td>HTTPCode_ELB_5XX_Count ≥ 5 / min</td><td>SNS → correo</td></tr>
+</table>
+
+<div class="evidence">
+  <div class="evidence-title">Evidencia 6.1 · Correo de alarma recibido</div>
+  <p class="pending">Pendiente: captura del correo de SNS con la alarma provocada.</p>
+</div>
+
+<h3>8.1 Prueba de carga y HPA</h3>
+<p>
+La prueba usa <code>load-test/load.js</code> (Node, sin dependencias): 20 workers
+durante 3 minutos, 70 % lecturas de catálogo y 30 % creación de pedidos. Con
+<code>kubectl get hpa -w</code> se observa el aumento de réplicas y luego la
+bajada por la ventana de estabilización de 120 s.
+</p>
+
+<div class="evidence">
+  <div class="evidence-title">Evidencia 6.2 · HPA durante la carga</div>
+  <pre>PENDIENTE: pegar la salida de `kubectl get hpa -w` con TARGETS y REPLICAS.</pre>
+</div>
+
+<h3>8.2 Costo estimado</h3>
+<p>
+La estimación mensual con todo encendido 24/7 es <b>≈ 178.78 USD</b>
+(≈ 5.88 USD/día), dominada por EKS (73 USD), NAT (32.85 USD), los dos nodos
+(30.37 USD) y RDS (13.98 USD). Una sesión de 4 horas cuesta ≈ 1 USD. El detalle
+y el registro de créditos están en <code>docs/costos.md</code>.
+</p>
+
+<h3>8.3 Destrucción y verificación</h3>
+<pre>.\scripts\teardown.ps1 -Yes
+# Verificación: sin ALB, NAT, RDS ni distribuciones CloudFront
+aws elbv2 describe-load-balancers --query "LoadBalancers[].LoadBalancerName"
+aws ec2 describe-nat-gateways --filter "Name=state,Values=available"
+aws rds describe-db-instances --query "DBInstances[].DBInstanceIdentifier"
+aws cloudfront list-distributions --query "DistributionList.Items[].Id"</pre>
+
+<div class="evidence">
+  <div class="evidence-title">Evidencia 6.3 · Consola vacía después de <code>terraform destroy</code></div>
+  <p class="pending">Pendiente: captura de la salida del destroy y de la verificación sin recursos.</p>
+</div>
+
+<!-- ============================ 9. ADR ============================ -->
+<h2 class="page-break">9. Resumen de decisiones de arquitectura (ADR)</h2>
+<table>
+  <tr><th style="width:24%">ADR</th><th>Decisión</th><th style="width:30%">Consecuencia principal</th></tr>
+  <tr><td><b>ADR-001</b><br>Fronteras de microservicios</td><td>Tres servicios por capacidad de negocio: catálogo/stock, pedidos y pagos. <code>order-service</code> orquesta a los otros dos por HTTP.</td><td>Escalado y despliegue independientes; mayor complejidad operativa y consistencia eventual si falla el pago.</td></tr>
+  <tr><td><b>ADR-002</b><br>Base de datos y reparto</td><td>Una instancia RDS PostgreSQL 16 con tres esquemas (<code>catalog</code>, <code>orders</code>, <code>payments</code>); cada servicio solo escribe el suyo.</td><td>Costo mínimo y una sola credencial; punto único de falla y aislamiento lógico, no físico.</td></tr>
+  <tr><td><b>ADR-003</b><br>Exposición y CI/CD</td><td>Un ALB Ingress por rutas detrás de CloudFront (OAC) y pipeline GitHub Actions con OIDC y tag por SHA.</td><td>Un dominio y sin CORS; el ALB es punto único de entrada y OIDC depende de permisos IAM.</td></tr>
+</table>
+<p class="small">Los tres documentos completos están en <code>docs/adr/</code>, con contexto, opciones, decisión, consecuencias y costo.</p>
+
+<!-- ============================ 10. CRÉDITOS ============================ -->
+<h2>10. Registro de créditos</h2>
+<table>
+  <tr><th>#</th><th>Fecha</th><th>Horas</th><th>Créditos inicio</th><th>Créditos fin</th><th>Consumo</th><th>Actividad</th></tr>
+  <tr><td>1</td><td>2026-12-04</td><td></td><td></td><td></td><td></td><td>Apply, build/push, despliegue EKS</td></tr>
+  <tr><td>2</td><td>2026-12-04</td><td></td><td></td><td></td><td></td><td>Evidencias, carga, alarma, pipeline, video</td></tr>
+  <tr><td>3</td><td>2026-12-04</td><td></td><td></td><td></td><td></td><td>Destroy y verificación</td></tr>
+</table>
+<p class="small">El detalle y la estimación con AWS Pricing Calculator están en <code>docs/costos.md</code>.</p>
+
+<!-- ============================ 11. PROBLEMAS ============================ -->
+<h2 class="page-break">11. Problemas encontrados y soluciones</h2>
+<table>
+  <tr><th style="width:28%">Problema</th><th>Causa</th><th style="width:36%">Solución</th></tr>
+  <tr><td>Credenciales de AWS expiradas al iniciar la sesión</td><td>El laboratorio Vocareum entrega tokens temporales y la sesión anterior se cerró con End Lab.</td><td>Se inició un nuevo laboratorio, se actualizaron las variables de entorno y se verificó con <code>aws sts get-caller-identity</code>.</td></tr>
+  <tr><td>Roles IAM/OIDC restringidos</td><td>La cuenta del laboratorio no permite crear roles ni proveedores OIDC.</td><td>Terraform usa roles precreados (<code>LabRole</code>) y el clúster hereda el instance profile de los nodos; el diseño OIDC queda documentado y se activa con <code>create_github_oidc = true</code> en una cuenta propia.</td></tr>
+  <tr><td>El secreto no aparecía en Kubernetes</td><td>IRSA no está disponible en el laboratorio.</td><td>External Secrets se instala con la cadena de credenciales del nodo; si IMDS está bloqueado, <code>deploy.ps1</code> crea el Secret leyendo directamente de Secrets Manager como fallback.</td></tr>
+  <tr><td>Semilla duplicada al escalar réplicas</td><td>Dos réplicas ejecutaban el <code>INSERT</code> inicial a la vez.</td><td>Se agregó un <code>pg_advisory_lock</code> por servicio alrededor de la creación del esquema y la semilla.</td></tr>
+  <tr><td>El HPA no mostraba métricas</td><td>Faltaba metrics-server.</td><td><code>install-addons.ps1</code> instala metrics-server con <code>--kubelet-insecure-tls</code> antes de aplicar los HPA.</td></tr>
+  <tr><td>El ALB no se borraba con el destroy</td><td>El recurso lo administra el controller, no Terraform directo.</td><td><code>teardown.ps1</code> elimina primero el Ingress y espera a que AWS borre el ALB; luego ejecuta <code>terraform destroy</code>.</td></tr>
+</table>
+
+<h3>11.1 Lecciones aprendidas</h3>
+<ul>
+  <li>Probar los manifiestos en local con los mismos nombres de Service evita sorpresas en EKS.</li>
+  <li>Los recursos creados por controllers (ALB, ENIs, volúmenes) deben vaciarse antes de destruir la infraestructura.</li>
+  <li>El estado remoto con <code>use_lockfile</code> evita dos applies simultáneos y permite recrear todo con un comando.</li>
+  <li>Las probes y el health check del ALB deben apuntar al mismo endpoint para diagnosticar más rápido.</li>
+  <li>Un solo dominio (CloudFront) simplifica CORS, certificados y la experiencia del usuario.</li>
+</ul>
+
+<!-- ============================ 12. CHECKLIST ============================ -->
+<h2>12. Checklist de entrega</h2>
+<table>
+  <tr><th>Entregable</th><th>Ubicación</th><th>Estado</th></tr>
+  <tr><td>Código de los 3 microservicios + frontend</td><td><code>services/</code>, <code>frontend/</code></td><td>✔</td></tr>
+  <tr><td>Docker Compose funcional</td><td><code>docker-compose.yml</code></td><td>✔</td></tr>
+  <tr><td>Infraestructura Terraform + estado remoto</td><td><code>infra/</code>, <code>scripts/bootstrap.ps1</code></td><td>✔</td></tr>
+  <tr><td>Manifiestos Kubernetes (Deployments, Services, HPA, PDB, Ingress, ESO)</td><td><code>k8s/</code></td><td>✔</td></tr>
+  <tr><td>Pipeline CI/CD</td><td><code>.github/workflows/deploy.yml</code></td><td>✔</td></tr>
+  <tr><td>Caso, costos y 3 ADR</td><td><code>docs/caso.md</code>, <code>docs/costos.md</code>, <code>docs/adr/</code></td><td>✔</td></tr>
+  <tr><td>Diagrama editable + imagen</td><td><code>docs/arquitectura.drawio</code>, <code>.png</code></td><td>✔</td></tr>
+  <tr><td>Informe PDF</td><td><code>docs/informe.pdf</code></td><td>✔</td></tr>
+  <tr><td>Video 6–8 min</td><td>Enlace en <code>README.md</code></td><td>Pendiente</td></tr>
+  <tr><td>Destrucción total</td><td><code>scripts/teardown.ps1</code></td><td>Pendiente</td></tr>
+</table>
+
+<p class="small" style="margin-top:18px">
+AndesBloom · S13 AP10 · Gregori Mitchel Ormeño Sánchez · 4 de diciembre de 2026.
+</p>
+
+</body>
+</html>

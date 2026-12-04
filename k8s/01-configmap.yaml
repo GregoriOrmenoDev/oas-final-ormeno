@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: andesbloom-config
+  namespace: andesbloom
+  labels:
+    app.kubernetes.io/part-of: andesbloom
+data:
+  DB_HOST: "__DB_HOST__"
+  DB_PORT: "5432"
+  DB_NAME: "andesbloom"
+  DB_USER: "andes_admin"
+  CATALOG_URL: "http://catalog-service:80"
+  PAYMENT_URL: "http://payment-service:80"
+  APP_VERSION: "v1.0.0"

@@ -1,0 +1,14 @@
+{
+  "name": "catalog-service",
+  "version": "1.0.0",
+  "description": "Catalogo de productos de AndesBloom",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "4.21.2",
+    "pg": "8.13.1",
+    "prom-client": "15.1.3"
+  }
+}

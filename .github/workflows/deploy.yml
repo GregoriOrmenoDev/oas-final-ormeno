@@ -1,0 +1,147 @@
+name: build-and-deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "services/**"
+      - "frontend/**"
+      - "k8s/**"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: andesbloom-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  AWS_REGION: us-east-1
+  EKS_CLUSTER: andesbloom-eks
+  ECR_PREFIX: andesbloom
+  NAMESPACE: andesbloom
+
+jobs:
+  preflight:
+    name: Preflight (OIDC configurado)
+    runs-on: ubuntu-latest
+    outputs:
+      enabled: ${{ steps.check.outputs.enabled }}
+      tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verificar configuracion
+        id: check
+        env:
+          ROLE: ${{ vars.AWS_ROLE_ARN }}
+        run: |
+          if [ -z "$ROLE" ]; then
+            echo "::notice title=Pipeline sin desplegar::Falta el variable AWS_ROLE_ARN (rol OIDC). El repositorio queda en verde; configura el rol para desplegar."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Rol OIDC: $ROLE"
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Etiqueta de imagen
+        id: meta
+        run: echo "tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build y push (${{ matrix.service }})
+    needs: preflight
+    if: needs.preflight.outputs.enabled == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [catalog-service, order-service, payment-service]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar credenciales AWS con OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          role-session-name: gha-andesbloom-${{ matrix.service }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login a Amazon ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build y push de ${{ matrix.service }}
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          TAG: ${{ needs.preflight.outputs.tag }}
+        run: |
+          IMAGE="$REGISTRY/$ECR_PREFIX/${{ matrix.service }}:$TAG"
+          docker build --pull -t "$IMAGE" "services/${{ matrix.service }}"
+          docker push "$IMAGE"
+          echo "Publicada $IMAGE" >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    name: Desplegar en EKS
+    needs: [preflight, build]
+    if: needs.preflight.outputs.enabled == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar credenciales AWS con OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          role-session-name: gha-andesbloom-deploy
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: kubeconfig del cluster
+        run: aws eks update-kubeconfig --region "$AWS_REGION" --name "$EKS_CLUSTER"
+
+      - name: Actualizar las imagenes de los Deployments
+        env:
+          TAG: ${{ needs.preflight.outputs.tag }}
+        run: |
+          ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
+          REGISTRY="$ACCOUNT.dkr.ecr.$AWS_REGION.amazonaws.com"
+          for svc in catalog-service order-service payment-service; do
+            kubectl -n "$NAMESPACE" set image "deployment/$svc" \
+              "$svc=$REGISTRY/$ECR_PREFIX/$svc:$TAG"
+          done
+
+      - name: Esperar el rollout
+        run: |
+          for svc in catalog-service order-service payment-service; do
+            kubectl -n "$NAMESPACE" rollout status "deployment/$svc" --timeout=300s
+          done
+
+      - name: Publicar el frontend en S3 y invalidar CloudFront
+        env:
+          BUCKET: ${{ vars.FRONTEND_BUCKET }}
+          DIST_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
+        run: |
+          if [ -n "$BUCKET" ]; then
+            aws s3 sync frontend "s3://$BUCKET" --delete \
+              --exclude "Dockerfile" --exclude "nginx.conf" --exclude ".dockerignore"
+            if [ -n "$DIST_ID" ]; then
+              aws cloudfront create-invalidation --distribution-id "$DIST_ID" --paths "/*" > /dev/null
+            fi
+          else
+            echo "::notice::FRONTEND_BUCKET no configurado; se omite la sincronizacion del frontend."
+          fi
+
+      - name: Resumen
+        env:
+          TAG: ${{ needs.preflight.outputs.tag }}
+        run: |
+          kubectl -n "$NAMESPACE" get deploy,pods,hpa,ingress
+          echo "### Despliegue $TAG completo" >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,124 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: andesbloom-postgres
+    environment:
+      POSTGRES_DB: andesbloom
+      POSTGRES_USER: andes
+      POSTGRES_PASSWORD: andes_local
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U andes -d andesbloom"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - andesbloom
+
+  catalog-service:
+    build: ./services/catalog-service
+    container_name: andesbloom-catalog
+    environment:
+      PORT: "3000"
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: andesbloom
+      DB_USER: andes
+      DB_PASSWORD: andes_local
+      APP_VERSION: "local"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "3001:3000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - andesbloom
+
+  order-service:
+    build: ./services/order-service
+    container_name: andesbloom-orders
+    environment:
+      PORT: "3000"
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: andesbloom
+      DB_USER: andes
+      DB_PASSWORD: andes_local
+      CATALOG_URL: http://catalog-service:3000
+      PAYMENT_URL: http://payment-service:3000
+      APP_VERSION: "local"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      catalog-service:
+        condition: service_healthy
+      payment-service:
+        condition: service_healthy
+    ports:
+      - "3002:3000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - andesbloom
+
+  payment-service:
+    build: ./services/payment-service
+    container_name: andesbloom-payments
+    environment:
+      PORT: "3000"
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: andesbloom
+      DB_USER: andes
+      DB_PASSWORD: andes_local
+      APP_VERSION: "local"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "3003:3000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - andesbloom
+
+  frontend:
+    build: ./frontend
+    container_name: andesbloom-frontend
+    depends_on:
+      catalog-service:
+        condition: service_healthy
+      order-service:
+        condition: service_healthy
+      payment-service:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - andesbloom
+
+volumes:
+  pgdata:
+
+networks:
+  andesbloom:
+    driver: bridge

@@ -1,0 +1,16 @@
+# Copia este archivo como infra/terraform.tfvars y ajusta el correo.
+aws_region         = "us-east-1"
+cluster_name       = "andesbloom-eks"
+kubernetes_version = "1.33"
+alert_email        = "tu-correo@vallegrande.edu.pe"
+
+# Laboratorio Vocareum: roles precreados y sin OIDC/IRSA.
+create_iam_roles    = false
+enable_irsa         = false
+create_github_oidc  = false
+enable_budget       = false
+
+# En una cuenta propia con permisos IAM cambia a true.
+# create_iam_roles   = true
+# enable_irsa        = true
+# create_github_oidc = true

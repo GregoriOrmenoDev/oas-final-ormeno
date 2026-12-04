@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="AndesBloom · floristería online sobre Amazon EKS" />
+    <title>AndesBloom · Floristería online</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="#catalogo">
+          <span class="brand-mark">✿</span>
+          <span>
+            <strong>AndesBloom</strong>
+            <small>floristería online</small>
+          </span>
+        </a>
+        <nav class="nav">
+          <a href="#catalogo">Catálogo</a>
+          <a href="#carrito">Carrito <span id="cart-count" class="pill">0</span></a>
+          <a href="#pedidos">Pedidos</a>
+        </nav>
+        <span id="version" class="badge">v…</span>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <div>
+          <p class="eyebrow">AP10 · Arquitectura Cloud en AWS</p>
+          <h1>Flores frescas,<br />pedidos sin fricción.</h1>
+          <p class="lead">
+            Catálogo, pedidos y pagos simulados en tres microservicios sobre
+            Amazon EKS, con PostgreSQL privado en RDS y frontend en S3 + CloudFront.
+          </p>
+          <div class="hero-actions">
+            <a class="btn" href="#catalogo">Ver catálogo</a>
+            <a class="btn ghost" href="#pedidos">Mis pedidos</a>
+          </div>
+        </div>
+        <div class="hero-card" aria-hidden="true">
+          <div class="flower f1">✿</div>
+          <div class="flower f2">❀</div>
+          <div class="flower f3">✾</div>
+          <div class="hero-note">
+            <span>Envío el mismo día</span>
+            <strong>Lima · Perú</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main class="wrap layout">
+      <section id="catalogo" class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Catálogo</h2>
+            <p class="muted">Productos servidos por <code>catalog-service</code></p>
+          </div>
+          <button id="refresh-products" class="btn small ghost" type="button">Actualizar</button>
+        </div>
+        <div id="products" class="product-grid">
+          <p class="empty">Cargando catálogo…</p>
+        </div>
+      </section>
+
+      <aside id="carrito" class="panel cart">
+        <div class="panel-head">
+          <div>
+            <h2>Carrito</h2>
+            <p class="muted">Pedido → <code>order-service</code> → <code>payment-service</code></p>
+          </div>
+        </div>
+        <ul id="cart-items" class="cart-items">
+          <li class="empty">Tu carrito está vacío.</li>
+        </ul>
+        <div class="cart-total">
+          <span>Total</span>
+          <strong id="cart-total">S/ 0.00</strong>
+        </div>
+        <form id="checkout-form" class="checkout" autocomplete="on">
+          <label>
+            Nombre y apellido
+            <input id="customer-name" name="name" required maxlength="120" placeholder="Ana Torres" />
+          </label>
+          <label>
+            Correo
+            <input id="customer-email" name="email" type="email" maxlength="160" placeholder="ana@ejemplo.com" />
+          </label>
+          <button class="btn" type="submit">Confirmar pedido</button>
+          <p id="checkout-message" class="message" role="status"></p>
+        </form>
+      </aside>
+    </main>
+
+    <section id="pedidos" class="wrap panel wide">
+      <div class="panel-head">
+        <div>
+          <h2>Pedidos recientes</h2>
+          <p class="muted">Historial y estado de pagos · <code>order-service</code> + <code>payment-service</code></p>
+        </div>
+        <button id="refresh-orders" class="btn small ghost" type="button">Actualizar</button>
+      </div>
+      <div id="orders" class="orders">
+        <p class="empty">Todavía no hay pedidos.</p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <span>AndesBloom · <span id="year"></span></span>
+        <span>EKS · RDS PostgreSQL · S3 + CloudFront · Terraform · GitHub Actions</span>
+      </div>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

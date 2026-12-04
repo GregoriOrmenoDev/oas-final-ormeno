@@ -1,0 +1,48 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+tfplan
+plan_output.txt
+apply.log
+apply*.log
+destroy.log
+destroy*.log
+terraform.tfvars
+*.auto.tfvars
+crash.log
+
+# Kubernetes renderizado / secretos
+k8s/rendered/
+k8s/*secret*.yaml
+!k8s/02-secret.example.yaml
+!k8s/02-external-secret.yaml
+
+# Node
+node_modules/
+**/node_modules/
+npm-debug.log
+
+# Entornos y llaves
+.env
+.env.*
+*.pem
+*.key
+*.p12
+aws-env.ps1
+
+# Frontend build
+frontend/dist/
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.zip
+
+# Evidencias temporales grandes
+docs/evidencias/*.tmp
+
+# Estado local
+infra/backend.hcl
+*.tfplan
+

@@ -1,4 +1,4 @@
-# Terraform
+﻿# Terraform
 .terraform/
 *.tfstate
 *.tfstate.*
@@ -45,4 +45,9 @@ docs/evidencias/*.tmp
 # Estado local
 infra/backend.hcl
 *.tfplan
+# Ayudas internas de grabacion/entrega (no entregar)
+docs/guion-grabacion.md
+docs/video-guion.md
+docs/comentario-classroom.md
+docs/correo-entrega.md
 

@@ -13,6 +13,7 @@ const pool = new Pool({
   database: process.env.DB_NAME || "andesbloom",
   user: process.env.DB_USER || "andes",
   password: process.env.DB_PASSWORD || "andes_local",
+  ssl: process.env.DB_SSL === "true" ? { rejectUnauthorized: false } : false,
   max: 10,
   idleTimeoutMillis: 30000,
 });

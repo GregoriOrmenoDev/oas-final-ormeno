@@ -1,0 +1,12 @@
+﻿{
+    "UserId": "AROA2UC3ABONHUZW2BOZK:user3943000=Gregori_Mitchel_Orme__o_Sanchez",
+    "Account": "730335284122",
+    "Arn": "arn:aws:sts::730335284122:assumed-role/voclabs/user3943000=Gregori_Mitchel_Orme__o_Sanchez"
+}
+{
+    "name": "andesbloom-eks",
+    "version": "1.33",
+    "status": "ACTIVE",
+    "createdAt": "2026-12-04T18:46:13.077000-05:00"
+}
+

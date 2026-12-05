@@ -3,7 +3,8 @@ param(
   [switch]$WithObservability
 )
 
-$ErrorActionPreference = "Stop"
+# PowerShell 5.1 convierte stderr de comandos nativos en ErrorRecord; con EAP=Stop eso aborta el script. Usamos Continue y validamos $LASTEXITCODE.
+$ErrorActionPreference = "Continue"
 
 Push-Location (Join-Path $RepoRoot "infra")
 try {
@@ -21,8 +22,9 @@ aws eks update-kubeconfig --region $region --name $cluster
 if ($LASTEXITCODE -ne 0) { throw "update-kubeconfig fallo" }
 
 Write-Host "==> Esperando nodos Ready..."
-kubectl wait --for=condition=Ready node --all --timeout=900s
-if ($LASTEXITCODE -ne 0) { throw "los nodos no estan Ready" }
+kubectl wait --for=condition=Ready node --all --timeout=900s 2>$null
+$notReady = kubectl get nodes --no-headers 2>$null | Where-Object { $_ -notmatch " Ready " }
+if ($notReady) { throw "los nodos no estan Ready: $notReady" }
 
 # En Vocareum no hay IRSA: el AWS Load Balancer Controller y External Secrets
 # toman credenciales del instance profile de los nodos. Hay que habilitar IMDS

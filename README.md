@@ -2,11 +2,12 @@
 
 Práctica calificada final del curso **OAS – Orquestadores y Automatización de
 Software**: caso de negocio propio, microservicios en contenedores, Amazon EKS,
-RDS PostgreSQL privado, frontend en S3 + CloudFront, todo con Terraform,
+RDS PostgreSQL privado y frontend estático (S3 + CloudFront en el diseño; EKS +
+ALB en el laboratorio Vocareum por bloqueo de CloudFront), todo con Terraform,
 GitHub Actions, HPA y monitoreo con CloudWatch/SNS.
 
 - **Estudiante:** Gregori Mitchel Ormeño Sánchez
-- **Código de estudiante:** _completar_
+- **Código de estudiante:** _completar (dato del aula)_
 - **Caso:** AndesBloom, floristería online en Lima
 - **Región:** `us-east-1`
 - **Clúster EKS:** `andesbloom-eks`
@@ -55,7 +56,6 @@ oas-final-ormeno/
 ├── frontend/                 # HTML/CSS/JS estático + nginx (solo para local)
 ├── docker-compose.yml        # PostgreSQL + 3 servicios + frontend
 ├── infra/                    # Terraform: VPC, EKS, RDS, ECR, S3/CloudFront, SNS, alarmas
-│   └── bootstrap/            # bucket S3 del estado remoto
 ├── k8s/                      # Deployments, Services, ConfigMap, ESO, HPA, PDB, Ingress
 ├── .github/workflows/        # pipeline OIDC build → ECR → EKS
 ├── scripts/                  # bootstrap, build-push, install-addons, deploy, teardown
@@ -102,7 +102,7 @@ La cuenta del laboratorio usa roles precreados (`LabRole`), por lo que
 Copy-Item infra/terraform.tfvars.example infra/terraform.tfvars
 # editar alert_email y, si aplica, create_iam_roles / enable_irsa / create_github_oidc
 
-# 1) Estado remoto en S3 (versionado + cifrado) y backend.hcl
+# 1) Buckets S3 (estado remoto y frontend) + backend.hcl
 .\scripts\bootstrap.ps1
 
 # 2) Infraestructura base (VPC, EKS, RDS, ECR, S3, SNS, alarmas)
@@ -147,7 +147,9 @@ llaves ni despliegues accidentales).
 
 ## Demostración de casos de uso
 
-Con la URL de CloudFront:
+Con la URL del ALB
+`http://andesbloom-alb-1159928490.us-east-1.elb.amazonaws.com` (en una cuenta con
+CloudFront habilitado, la misma UI se sirve por `https://<id>.cloudfront.net`):
 
 1. **Catálogo:** abrir la página principal y ver productos/precios/stock.
 2. **Pedido:** agregar productos al carrito, completar nombre y correo, confirmar.
@@ -160,14 +162,14 @@ Con la URL de CloudFront:
 ## Prueba de carga y HPA
 
 ```powershell
-# 3 minutos, 20 workers concurrentes
-node load-test/load.js https://<id>.cloudfront.net 180 20
+# 3 minutos, 60 workers concurrentes (probado: 2→5 réplicas)
+node load-test/load.js http://andesbloom-alb-1159928490.us-east-1.elb.amazonaws.com 180 60
 kubectl -n andesbloom get hpa -w
 ```
 
-El HPA de `catalog-service` y `order-service` escala de 2 a 6 réplicas al 60 %
-de CPU. Con dos nodos t3.small el límite práctico es 4–6 pods; el HPA muestra el
-cambio aunque el clúster no tenga capacidad para todas las réplicas.
+El HPA de `catalog-service` escala de 2 a 5 réplicas al 60 % de CPU y el de
+`order-service` de 1 a 3. Con dos nodos t3.small el límite práctico es de 22 pods
+(11 por nodo), por eso las réplicas base se ajustaron para dejar espacio al HPA.
 
 ## Alarmas y SNS
 
@@ -211,3 +213,14 @@ Caso, código, infraestructura, diagrama, informe y video elaborados por
 **Gregori Mitchel Ormeño Sánchez** para la práctica S13 · AP10. Se reutilizaron
 patrones propios de la AP7 del mismo curso (Terraform, scripts de despliegue y
 estructura de documentación).
+
+## Limitacion del laboratorio (Vocareum): CloudFront
+
+La cuenta de Vocareum de este curso deniega `cloudfront:CreateDistribution`,
+`cloudfront:CreateOriginAccessControl` y `cloudfront:CreateCloudFrontOriginAccessIdentity`.
+Por eso el despliegue real del laboratorio usa **fallback**: el mismo frontend
+estatico se sirve desde EKS (`frontend` Deployment + Service) detras del **ALB Ingress**,
+que enruta `/` al frontend y `/api/*` a los microservicios. La infraestructura
+Terraform de **S3 privado + CloudFront con OAC** esta completa en
+`infra/frontend.tf` y se activa con `enable_cloudfront = true` en una cuenta con
+permisos; en el laboratorio queda en `false` y la limitacion se explica en el informe.

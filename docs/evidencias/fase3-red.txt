@@ -1,0 +1,39 @@
+﻿[
+    {
+        "id": "vpc-038e58f400fa4237a",
+        "cidr": "10.20.0.0/16"
+    }
+]
+[
+    {
+        "id": "subnet-015ada0cc7e04323a",
+        "az": "us-east-1b",
+        "cidr": "10.20.2.0/24",
+        "public": true
+    },
+    {
+        "id": "subnet-0484c981bfd04b85c",
+        "az": "us-east-1b",
+        "cidr": "10.20.12.0/24",
+        "public": false
+    },
+    {
+        "id": "subnet-04dbd3be98a213594",
+        "az": "us-east-1a",
+        "cidr": "10.20.11.0/24",
+        "public": false
+    },
+    {
+        "id": "subnet-0f4ccb3631889532b",
+        "az": "us-east-1a",
+        "cidr": "10.20.1.0/24",
+        "public": true
+    }
+]
+[
+    {
+        "id": "nat-0d4c1c637569d4e62",
+        "state": "available"
+    }
+]
+

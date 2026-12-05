@@ -1,0 +1,17 @@
+﻿[
+    {
+        "id": "andesbloom-db",
+        "class": "db.t4g.micro",
+        "engine": "postgres",
+        "version": "16.13",
+        "public": false,
+        "storage": 20,
+        "multiAZ": false,
+        "status": "available"
+    }
+]
+{
+    "name": "ap10/andesbloom/db",
+    "rotation": null
+}
+

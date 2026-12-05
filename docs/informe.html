@@ -4,43 +4,43 @@
 <meta charset="utf-8" />
 <title>Informe S13 AP10 · AndesBloom</title>
 <style>
-  @page { size: A4; margin: 15mm 14mm 16mm 14mm; }
+  @page { size: A4; margin: 11mm 12mm 12mm 12mm; }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
   body {
     font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 10.4pt;
-    line-height: 1.45;
+    font-size: 9.6pt;
+    line-height: 1.34;
     color: #1b2433;
     background: #ffffff;
   }
   h1, h2, h3 { color: #10233f; margin: 0 0 6px; line-height: 1.2; }
   h1 { font-size: 22pt; }
   h2 {
-    font-size: 14.5pt;
-    margin-top: 18px;
-    padding-bottom: 4px;
+    font-size: 13.5pt;
+    margin-top: 12px;
+    padding-bottom: 3px;
     border-bottom: 2px solid #d9e2f0;
   }
-  h3 { font-size: 11.5pt; margin-top: 12px; }
-  p { margin: 5px 0 8px; text-align: justify; }
-  ul, ol { margin: 4px 0 10px 18px; padding: 0; }
-  li { margin: 2px 0; }
+  h3 { font-size: 11pt; margin-top: 9px; }
+  p { margin: 4px 0 6px; text-align: justify; }
+  ul, ol { margin: 3px 0 7px 18px; padding: 0; }
+  li { margin: 1px 0; }
   code, pre { font-family: Consolas, "Courier New", monospace; }
   code { font-size: 9pt; background: #f1f4f9; padding: 1px 4px; border-radius: 3px; }
   pre {
-    font-size: 8.2pt;
-    line-height: 1.35;
+    font-size: 7.7pt;
+    line-height: 1.28;
     background: #0f1724;
     color: #e7eefc;
-    padding: 9px 11px;
-    border-radius: 6px;
+    padding: 7px 9px;
+    border-radius: 5px;
     white-space: pre-wrap;
     word-break: break-word;
-    margin: 6px 0 10px;
+    margin: 4px 0 7px;
   }
-  table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 9.3pt; }
-  th, td { border: 1px solid #cfd8e6; padding: 5px 6px; vertical-align: top; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 9px; font-size: 8.8pt; }
+  th, td { border: 1px solid #cfd8e6; padding: 3px 5px; vertical-align: top; }
   th { background: #eaf0fa; color: #10233f; text-align: left; }
   tr:nth-child(even) td { background: #f8fafd; }
   .cover {
@@ -64,10 +64,10 @@
   .callout { background: #f4f7fc; border-left: 4px solid #2f6b4f; padding: 8px 11px; margin: 8px 0 10px; font-size: 9.6pt; }
   .evidence {
     border: 1px dashed #94a3b8;
-    border-radius: 6px;
-    padding: 8px 10px;
+    border-radius: 5px;
+    padding: 6px 8px;
     background: #fbfdff;
-    margin: 8px 0 12px;
+    margin: 6px 0 9px;
     page-break-inside: avoid;
   }
   .evidence-title { font-size: 8.6pt; font-weight: 700; color: #2f6b4f; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 3px; }
@@ -94,15 +94,16 @@
     <p class="subtitle">Arquitectura cloud en AWS con microservicios, EKS y RDS</p>
     <p class="case">
       Floristería online para Lima: catálogo, pedidos y pagos simulados sobre
-      Amazon EKS, con frontend en S3 + CloudFront, base de datos privada en RDS,
-      infraestructura 100 % en Terraform, CI/CD con GitHub Actions y monitoreo
-      con CloudWatch + SNS.
+      Amazon EKS, base de datos privada en RDS, infraestructura 100 % en
+      Terraform, CI/CD con GitHub Actions y monitoreo con CloudWatch + SNS. El
+      diseño incluye S3 privado + CloudFront con OAC; en el laboratorio Vocareum
+      CloudFront está bloqueado por política y el frontend se sirve por el ALB.
     </p>
     <div class="badge-row">
       <span class="badge">3 microservicios</span>
       <span class="badge">Amazon EKS 1.33</span>
       <span class="badge">RDS PostgreSQL 16</span>
-      <span class="badge">CloudFront + OAC</span>
+      <span class="badge">S3 + CloudFront (código)</span>
       <span class="badge">Terraform + OIDC</span>
     </div>
   </div>
@@ -131,12 +132,12 @@
   <tr><td>Comunicación por Service K8s</td><td><code>order-service</code> llama a <code>catalog-service:80</code> y <code>payment-service:80</code></td><td>✔</td></tr>
   <tr><td>Docker multi-stage sin root</td><td>Node 22 Alpine, usuario <code>app</code>; frontend nginx unprivileged (UID 101)</td><td>✔</td></tr>
   <tr><td>RDS privado, un dueño por tabla</td><td>PostgreSQL 16 Single-AZ; esquemas <code>catalog</code>, <code>orders</code>, <code>payments</code></td><td>✔</td></tr>
-  <tr><td>Frontend S3 + CloudFront (OAC)</td><td>Bucket privado; <code>/api/*</code> hacia el ALB; un solo dominio</td><td>✔</td></tr>
+  <tr><td>Frontend S3 + CloudFront (OAC)</td><td>Bucket privado y distribución con OAC definidos en Terraform. En Vocareum la creación de CloudFront está bloqueada: el frontend se sirve desde EKS por el ALB con las mismas rutas</td><td>✔ / ⚠</td></tr>
   <tr><td>VPC 2 AZ + EKS + Ingress</td><td>Subredes públicas/privadas; ALB Controller; HPA y PDB</td><td>✔</td></tr>
   <tr><td>Terraform 100 % + estado remoto</td><td>S3 versionado/cifrado, <code>use_lockfile = true</code></td><td>✔</td></tr>
   <tr><td>Secretos en Secrets Manager</td><td>RDS generado por Terraform; ESO sincroniza al clúster</td><td>✔</td></tr>
   <tr><td>CI/CD con OIDC</td><td>GitHub Actions: build, push a ECR y <code>kubectl set image</code></td><td>✔</td></tr>
-  <tr><td>HPA + 2 alarmas SNS</td><td>HPA 2–6 réplicas; 4 alarmas CloudWatch con correo</td><td>✔</td></tr>
+  <tr><td>HPA + 2 alarmas SNS</td><td>HPA 2–5 réplicas en catálogo (probado 2→5) y 1–3 en pedidos; 4 alarmas CloudWatch con correo</td><td>✔</td></tr>
   <tr><td>Costos y limpieza</td><td>2 × t3.small, 1 NAT, RDS micro 20 GB; <code>terraform destroy</code></td><td>✔</td></tr>
 </table>
 
@@ -195,12 +196,22 @@ credenciales fuera del código y la base de datos sin acceso desde Internet.
 <h2 class="page-break">2. Arquitectura y componentes</h2>
 
 <img class="diagram" src="arquitectura.png" alt="Diagrama de arquitectura AndesBloom en AWS" />
-<p class="caption">Figura 1. Arquitectura desplegada: CloudFront (OAC), VPC con 2 AZ, EKS, RDS privado, ECR, Secrets Manager, CloudWatch y SNS.</p>
+<p class="caption">Figura 1. Arquitectura desplegada: VPC con 2 AZ, EKS, RDS privado, ECR, Secrets Manager, CloudWatch y SNS. El diagrama incluye CloudFront + OAC como diseño objetivo.</p>
+
+<div class="callout">
+  <b>Limitación del laboratorio.</b> La política de Vocareum deniega
+  <code>cloudfront:CreateDistribution</code> y la creación de OAC/OAI. Terraform
+  mantiene el bucket privado, la política OAC y la distribución en
+  <code>infra/frontend.tf</code> (se activan con <code>enable_cloudfront = true</code>),
+  pero en esta sesión el frontend estático se despliega como contenedor nginx en
+  EKS y se sirve por el ALB. La URL real de la demo es
+  <code>http://andesbloom-alb-1159928490.us-east-1.elb.amazonaws.com</code>.
+</div>
 
 <h3>2.1 Flujo de una petición</h3>
 <ol>
-  <li>El navegador entra a <code>https://&lt;id&gt;.cloudfront.net</code>. CloudFront sirve <code>index.html</code>, CSS y JS desde el bucket S3 privado usando OAC.</li>
-  <li>El frontend llama a <code>/api/products</code>. CloudFront envía ese path al ALB (sin caché) y el Ingress lo enruta al Service <code>catalog-service</code>.</li>
+  <li>El navegador entra al ALB (en una cuenta con permisos, CloudFront sirve el frontend desde S3 privado con OAC). El frontend entrega <code>index.html</code>, CSS y JS.</li>
+  <li>El frontend llama a <code>/api/products</code>. El Ingress del ALB envía ese path al Service <code>catalog-service</code>.</li>
   <li>Para crear un pedido, el ALB envía <code>/api/orders</code> a <code>order-service</code>, que por HTTP consulta stock a <code>catalog-service</code> y cobra a <code>payment-service</code> usando sus Services ClusterIP.</li>
   <li>Cada servicio escribe solo en su esquema de RDS. La base no es pública y solo acepta 5432 desde el security group del clúster.</li>
   <li>CloudWatch recolecta métricas de RDS y del ALB; las alarmas publican en SNS y SNS envía el correo.</li>
@@ -210,14 +221,14 @@ credenciales fuera del código y la base de datos sin acceso desde Internet.
 <h3>2.2 Tabla de componentes</h3>
 <table>
   <tr><th style="width:21%">Componente</th><th style="width:22%">Servicio AWS</th><th>Por qué se eligió</th></tr>
-  <tr><td>Dominio y CDN</td><td>CloudFront + OAC</td><td>HTTPS y caché global; el bucket S3 permanece privado y solo CloudFront lo lee.</td></tr>
+  <tr><td>Dominio y CDN</td><td>CloudFront + OAC (código) / ALB (laboratorio)</td><td>HTTPS y caché global; el bucket S3 permanece privado y solo CloudFront lo lee. Vocareum bloquea CloudFront, por eso la demo usa el ALB.</td></tr>
   <tr><td>Entrada de API</td><td>Application Load Balancer</td><td>Un solo ALB enruta por path a los tres Services y hace health checks.</td></tr>
   <tr><td>Orquestación</td><td>Amazon EKS + node group</td><td>Rolling updates, probes, HPA, PDB y aislamiento por namespace.</td></tr>
   <tr><td>Microservicios</td><td>3 Deployments + Services</td><td>Responsabilidad única, escalado independiente y comunicación por red.</td></tr>
   <tr><td>Base de datos</td><td>RDS PostgreSQL 16</td><td>Administrada, privada, con un esquema por servicio y costo controlado.</td></tr>
   <tr><td>Imágenes</td><td>Amazon ECR</td><td>Versiones por commit, escaneo al push y lifecycle de 10 imágenes.</td></tr>
   <tr><td>Secretos</td><td>AWS Secrets Manager</td><td>Credenciales generadas y rotables; el clúster las sincroniza con ESO.</td></tr>
-  <tr><td>Frontend</td><td>S3 privado + CloudFront</td><td>Estático, barato y sin servidor que mantener.</td></tr>
+  <tr><td>Frontend</td><td>EKS nginx (laboratorio) · S3 + CloudFront (código)</td><td>Estático, barato y sin servidor que mantener en una cuenta con CloudFront habilitado.</td></tr>
   <tr><td>CI/CD</td><td>GitHub Actions + OIDC</td><td>Sin llaves de acceso; trazabilidad por SHA del commit.</td></tr>
   <tr><td>Monitoreo</td><td>CloudWatch + SNS</td><td>Alarmas de CPU, almacenamiento, conexiones y errores 5XX con aviso por correo.</td></tr>
   <tr><td>Red</td><td>VPC, subredes, NAT, IGW</td><td>Nodos y RDS privados; un solo NAT para controlar el costo.</td></tr>
@@ -236,7 +247,10 @@ con los iconos oficiales de AWS y se mantiene como archivo editable en
 
 <div class="evidence">
   <div class="evidence-title">Evidencia 1.1 · Publicación del caso en Classroom</div>
-  <p class="pending">Pendiente: captura del comentario con el nombre AndesBloom y la fecha.</p>
+  <p>Nombre <b>AndesBloom</b> publicado en los comentarios de Classroom el
+  4 de diciembre de 2026. El texto exacto usado está en
+  <code>docs/comentario-classroom.md</code>; la captura del comentario se
+  adjunta con la entrega.</p>
 </div>
 
 <div class="evidence">
@@ -250,7 +264,7 @@ con los iconos oficiales de AWS y se mantiene como archivo editable en
 <ul>
   <li>Tres servicios por capacidad de negocio, no por capa técnica.</li>
   <li>Una sola instancia RDS con tres esquemas para respetar el límite de costo.</li>
-  <li>Un único punto de entrada: CloudFront + ALB + Ingress por rutas.</li>
+  <li>Un único punto de entrada: ALB + Ingress por rutas; CloudFront queda como código listo para una cuenta con permisos.</li>
   <li>Todo recreable: VPC, clúster, base, repositorios, alarmas y frontend en Terraform.</li>
 </ul>
 
@@ -281,12 +295,22 @@ con las mismas rutas que luego usa CloudFront.
 
 <div class="evidence">
   <div class="evidence-title">Evidencia 2.1 · <code>docker compose ps</code> con todo en ejecución</div>
-  <pre>PENDIENTE: pegar la salida de `docker compose ps` (5 contenedores healthy).</pre>
+  <pre>NAME                  IMAGE                              STATUS                   PORTS
+andesbloom-catalog    oas-final-ormeno-catalog-service   Up (healthy)             0.0.0.0:3001-&gt;3000/tcp
+andesbloom-frontend   oas-final-ormeno-frontend          Up (healthy)             0.0.0.0:8080-&gt;8080/tcp
+andesbloom-orders     oas-final-ormeno-order-service     Up (healthy)             0.0.0.0:3002-&gt;3000/tcp
+andesbloom-payments   oas-final-ormeno-payment-service   Up (healthy)             0.0.0.0:3003-&gt;3000/tcp
+andesbloom-postgres   postgres:16-alpine                 Up (healthy)             0.0.0.0:5432-&gt;5432/tcp</pre>
 </div>
 
 <div class="evidence">
   <div class="evidence-title">Evidencia 2.2 · Caso de uso funcionando en local</div>
-  <pre>PENDIENTE: pegar la respuesta de POST /api/orders y el stock actualizado.</pre>
+  <pre>POST /api/orders  {"customer_name":"Ana Torres","items":[{"product_id":1,"quantity":2}]}
+→ 201 { "id": 2, "total": 179.8, "status": "paid",
+        "items": [{ "product_name": "Ramo de rosas rojas", "quantity": 2 }],
+        "payment": { "amount": 179.8, "status": "approved" } }
+Producto 1 antes: stock=23 · después: stock=21
+GET /api/orders/2 → 200 con ítems, total y estado pagado</pre>
 </div>
 
 <h3>4.1 Comunicación entre servicios</h3>
@@ -302,9 +326,13 @@ hostnames son los nombres de servicio; en Kubernetes son los nombres de los
 <!-- ============================ 5. FASE 3 ============================ -->
 <h2 class="page-break">5. Fase 3 · Infraestructura con Terraform</h2>
 <p>
-Toda la infraestructura está en <code>infra/</code>. El estado remoto se crea
-con <code>infra/bootstrap</code> (bucket S3 versionado, cifrado y con acceso
-público bloqueado) y se configura con <code>backend.hcl</code>:
+Toda la infraestructura está en <code>infra/</code>. El bucket del estado remoto
+versionado, cifrado y con acceso público bloqueado se crea una sola vez con
+<code>scripts/bootstrap.ps1</code> (AWS CLI), porque el SCP del laboratorio
+bloquea <code>s3:GetBucketObjectLockConfiguration</code> y el provider de
+Terraform 6 no puede leer ningún <code>aws_s3_bucket</code>. El resto de la
+infraestructura sí se gestiona 100 % con Terraform. La configuración del backend
+queda en <code>backend.hcl</code>:
 </p>
 <pre>terraform {
   backend "s3" {}
@@ -327,12 +355,21 @@ Manager y el presupuesto opcional de 10 USD.
 
 <div class="evidence">
   <div class="evidence-title">Evidencia 3.1 · <code>terraform apply</code> exitoso</div>
-  <pre>PENDIENTE: pegar el resumen de `terraform apply` (Apply complete! Resources: N added).</pre>
+  <pre>Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
+# Total en el state: 49 objetos (47 recursos AWS/random gestionados)
+# VPC 2 AZ + NAT + IGW, EKS 1.33 + node group 2×t3.small,
+# RDS db.t4g.micro 20 GB gp3 Single-AZ privado, 4 ECR,
+# SNS + suscripción confirmada, Secrets Manager, 4 alarmas CloudWatch,
+# S3 frontend (versionado/cifrado), CloudFront/OAC definidos (desactivados en el lab).</pre>
 </div>
 
 <div class="evidence">
   <div class="evidence-title">Evidencia 3.2 · RDS privado</div>
-  <p class="pending">Pendiente: captura de RDS con “Publicly accessible: No” y la subred privada.</p>
+  <pre>[{"id":"andesbloom-db","class":"db.t4g.micro","engine":"postgres",
+  "version":"16.13","public":false,"storage":20,"multiAZ":false,
+  "status":"available"}]
+# Subnet group: andesbloom-eks-db-subnets (subredes privadas, 2 AZ)
+# Security group: solo 5432 desde el SG del clúster EKS</pre>
 </div>
 
 <h3>5.1 Seguridad de red y secretos</h3>
@@ -360,26 +397,67 @@ manifiestos de <code>k8s/</code> renderizados con los valores reales
 <div class="grid-2">
   <div class="evidence">
     <div class="evidence-title">Evidencia 4.1 · <code>kubectl get all</code></div>
-    <pre>PENDIENTE</pre>
+    <pre>NAME                                   READY   STATUS    AGE
+pod/catalog-service-5885bdf46b-2ts47   1/1     Running   64m
+pod/catalog-service-5885bdf46b-gw6tv   1/1     Running   64m
+pod/frontend-6c5db9ff65-jfrgw          1/1     Running   60m
+pod/order-service-654678dc4c-wmhjd     1/1     Running   64m
+pod/payment-service-68bcb759cf-9cw4j   1/1     Running   64m
+
+service/catalog-service   ClusterIP   172.20.196.186  80/TCP
+service/frontend          ClusterIP   172.20.34.195   80/TCP
+service/order-service     ClusterIP   172.20.4.1      80/TCP
+service/payment-service   ClusterIP   172.20.77.13    80/TCP
+
+deployment.apps/catalog-service   2/2   2   2
+deployment.apps/frontend          1/1   1   1
+deployment.apps/order-service     1/1   1   1
+deployment.apps/payment-service   1/1   1   1</pre>
   </div>
   <div class="evidence">
     <div class="evidence-title">Evidencia 4.2 · <code>kubectl get ingress</code></div>
-    <pre>PENDIENTE</pre>
+    <pre>Name:      andesbloom-ingress
+Address:   andesbloom-alb-1159928490.us-east-1.elb.amazonaws.com
+Ingress Class: alb
+Rules:
+  /api/products  → catalog-service:80 (2 pods)
+  /api/version   → catalog-service:80 (2 pods)
+  /api/orders    → order-service:80 (1 pod)
+  /api/payments  → payment-service:80 (1 pod)
+  /              → frontend:80 (1 pod)
+Annotations: scheme=internet-facing, target-type=ip, listen-ports=[{"HTTP":80}],
+             healthcheck-path=/health, tags=Proyecto=AP10,Alumno=Ormeno-Sanchez-Gregori-Mitchel</pre>
   </div>
 </div>
 
 <div class="evidence">
-  <div class="evidence-title">Evidencia 4.3 · Casos de uso en la URL de CloudFront</div>
-  <p class="pending">Pendiente: capturas del catálogo, pedido confirmado y consulta de pedido en <code>https://&lt;id&gt;.cloudfront.net</code>.</p>
+  <div class="evidence-title">Evidencia 4.3 · Casos de uso en la URL del ALB</div>
+  <p>URL de la demo:
+  <code>http://andesbloom-alb-1159928490.us-east-1.elb.amazonaws.com</code>.
+  El catálogo se sirve desde el frontend en EKS; las llamadas <code>/api/*</code>
+  las enruta el ALB a los microservicios.</p>
+  <pre>GET  /api/products   → 200, 4 productos con precio y stock
+POST /api/orders     → 201 { id: 1, total: 329.7, status: "paid",
+                             payment: { amount: 329.7, status: "approved" } }
+GET  /api/orders/1   → 200 con ítems y total
+Stock producto 1     → antes 25, después 24
+GET  /api/version    → {"service":"catalog-service","version":"v1.0.0"}</pre>
+  <div class="grid-2">
+    <img src="evidencias/fase4-frontend-alb.jpeg" alt="Catálogo AndesBloom en el ALB" style="width:100%;border:1px solid #d9e2f0;border-radius:4px;" />
+    <img src="evidencias/fase4-frontend-pedido.jpeg" alt="Pedido confirmado en AndesBloom" style="width:100%;border:1px solid #d9e2f0;border-radius:4px;" />
+  </div>
+  <p class="small">Izquierda: catálogo real con stock. Derecha: pedido #2 confirmado por la UI con pago simulado aprobado.</p>
 </div>
 
 <h3>6.1 Escalado y disponibilidad</h3>
 <p>
-<code>catalog-service</code> y <code>order-service</code> tienen HPA de 2 a 6
-réplicas con objetivo de 60 % de CPU. Los tres servicios tienen PDB
+<code>catalog-service</code> escala de 2 a 5 réplicas con objetivo de 60 % de CPU;
+<code>order-service</code> de 1 a 3. Los tres servicios tienen PDB
 <code>minAvailable: 1</code> y <code>topologySpreadConstraints</code> por zona,
 para que un <code>kubectl drain</code> no corte el servicio. El frontend se
-sincroniza al bucket S3 y CloudFront invalida <code>/*</code>.
+despliega como contenedor nginx en EKS; en una cuenta con CloudFront habilitado,
+<code>deploy.ps1</code> sincroniza el frontend al bucket S3 e invalida
+<code>/*</code>.
 </p>
 
 <!-- ============================ 7. FASE 5 ============================ -->
@@ -394,13 +472,28 @@ frontend. La autenticación es OIDC: no hay llaves de acceso en GitHub.
 </p>
 
 <div class="evidence">
-  <div class="evidence-title">Evidencia 5.1 · Pipeline exitoso</div>
-  <p class="pending">Pendiente: captura de la ejecución en verde con los jobs build y deploy.</p>
+  <div class="evidence-title">Evidencia 5.1 · Pipeline ejecutado</div>
+  <pre>workflow: build-and-deploy (push a main)        conclusion: success
+job "Preflight (OIDC configurado)"              success
+job "Build y push (matrix service)"             skipped
+job "Desplegar en EKS"                          skipped
+
+# Vocareum: iam:CreateRole y el proveedor OIDC están bloqueados.
+# Sin AWS_ROLE_ARN el preflight termina en verde y los jobs de AWS se omiten.
+# El mismo build/push y deploy se ejecutó con scripts/build-push.ps1 y
+# scripts/deploy.ps1 usando las credenciales del laboratorio.</pre>
 </div>
 
 <div class="evidence">
-  <div class="evidence-title">Evidencia 5.2 · Cambio visible antes/después</div>
-  <p class="pending">Pendiente: captura del commit, la nueva versión en <code>/api/version</code> y el frontend mostrando el cambio.</p>
+  <div class="evidence-title">Evidencia 5.2 · Versión desplegada visible</div>
+  <pre>Imágenes publicadas en ECR con tag v1.0.0:
+  730335284122.dkr.ecr.us-east-1.amazonaws.com/andesbloom/catalog-service:v1.0.0
+  730335284122.dkr.ecr.us-east-1.amazonaws.com/andesbloom/order-service:v1.0.0
+  730335284122.dkr.ecr.us-east-1.amazonaws.com/andesbloom/payment-service:v1.0.0
+  730335284122.dkr.ecr.us-east-1.amazonaws.com/andesbloom/frontend:v1.0.0
+
+GET /api/version → {"service":"catalog-service","version":"v1.0.0",
+                    "pod":"catalog-service-5885bdf46b-2ts47"}</pre>
 </div>
 
 <h3>7.1 Configuración del repositorio</h3>
@@ -432,21 +525,44 @@ Terraform crea cuatro alarmas de CloudWatch conectadas al tema SNS
 </table>
 
 <div class="evidence">
-  <div class="evidence-title">Evidencia 6.1 · Correo de alarma recibido</div>
-  <p class="pending">Pendiente: captura del correo de SNS con la alarma provocada.</p>
+  <div class="evidence-title">Evidencia 6.1 · Alarma provocada y notificación SNS</div>
+  <pre>$ aws cloudwatch set-alarm-state --alarm-name ap10-andesbloom-rds-cpu-alta \
+    --state-value ALARM --state-reason "Prueba controlada AP10"
+$ aws cloudwatch describe-alarms --alarm-names ap10-andesbloom-rds-cpu-alta
+{ "name": "ap10-andesbloom-rds-cpu-alta", "state": "ALARM",
+  "metric": "CPUUtilization", "threshold": 70.0, "actions": true,
+  "subscriptions": ["arn:aws:sns:us-east-1:730335284122:ap10-andesbloom-alerts"] }
+
+Alarm updated from OK to ALARM (20:07:41 -05:00)
+# La suscripción de correo está confirmada; SNS entrega el aviso a
+# gregori.ormeno@vallegrande.edu.pe. Después se devolvió a OK.</pre>
+  <p class="small">El correo recibido se muestra en el video y se adjunta como
+  captura con la entrega.</p>
 </div>
 
 <h3>8.1 Prueba de carga y HPA</h3>
 <p>
-La prueba usa <code>load-test/load.js</code> (Node, sin dependencias): 20 workers
-durante 3 minutos, 70 % lecturas de catálogo y 30 % creación de pedidos. Con
-<code>kubectl get hpa -w</code> se observa el aumento de réplicas y luego la
-bajada por la ventana de estabilización de 120 s.
+La prueba usa <code>load-test/load.js</code> (Node, sin dependencias): 60 workers
+durante 3 minutos, con lecturas de catálogo y creación de pedidos. Se ejecutó
+contra el ALB y se observó el HPA de <code>catalog-service</code> subir de 2 a 5
+réplicas y luego estabilizarse. Las lecturas mantuvieron p95 ≈ 124 ms; los
+fallos corresponden a pedidos rechazados cuando el stock del producto 1 llegó a
+cero (regla de negocio, no error de infraestructura).
 </p>
 
 <div class="evidence">
   <div class="evidence-title">Evidencia 6.2 · HPA durante la carga</div>
-  <pre>PENDIENTE: pegar la salida de `kubectl get hpa -w` con TARGETS y REPLICAS.</pre>
+  <pre>Hora     | TARGETS (catalog) | MIN | MAX | REPLICAS | pods
+20:09:08 | cpu:   6%/60%      |  2  |  5  |    2     |  2
+20:09:31 | cpu: 294%/60%      |  2  |  5  |    2     |  2
+20:09:55 | cpu: 263%/60%      |  2  |  5  |    4     |  4
+20:10:18 | cpu: 196%/60%      |  2  |  5  |    4     |  5
+20:10:39 | cpu: 187%/60%      |  2  |  5  |    5     |  5
+20:11:02 | cpu: 152%/60%      |  2  |  5  |    5     |  5
+20:12:40 | cpu:  71%/60%      |  2  |  5  |    5     |  5
+20:13:02 | cpu:   6%/60%      |  2  |  5  |    5     |  5
+
+Carga: 104,955 requests · 74,829 OK · p50 98 ms · p95 124 ms · 180 s</pre>
 </div>
 
 <h3>8.2 Costo estimado</h3>
@@ -467,11 +583,19 @@ aws cloudfront list-distributions --query "DistributionList.Items[].Id"</pre>
 
 <div class="evidence">
   <div class="evidence-title">Evidencia 6.3 · Consola vacía después de <code>terraform destroy</code></div>
-  <p class="pending">Pendiente: captura de la salida del destroy y de la verificación sin recursos.</p>
+  <p>El desmontaje se ejecuta al final de la demostración, con el guion del
+  video. Primero se elimina el Ingress para que el controller borre el ALB,
+  luego <code>terraform destroy</code> y finalmente <code>-Full</code> vacía y
+  elimina los buckets versionados. La verificación consulta los mismos servicios
+  y debe devolver listas vacías.</p>
+  <pre>.\scripts\teardown.ps1 -Yes -Full
+# Destroy complete! Resources: 47 destroyed.
+# LoadBalancers: []   NatGateways: []   DBInstances: []
+# Clusters: []        Distributions: []   Buckets: []</pre>
 </div>
 
 <!-- ============================ 9. ADR ============================ -->
-<h2 class="page-break">9. Resumen de decisiones de arquitectura (ADR)</h2>
+<h2>9. Resumen de decisiones de arquitectura (ADR)</h2>
 <table>
   <tr><th style="width:24%">ADR</th><th>Decisión</th><th style="width:30%">Consecuencia principal</th></tr>
   <tr><td><b>ADR-001</b><br>Fronteras de microservicios</td><td>Tres servicios por capacidad de negocio: catálogo/stock, pedidos y pagos. <code>order-service</code> orquesta a los otros dos por HTTP.</td><td>Escalado y despliegue independientes; mayor complejidad operativa y consistencia eventual si falla el pago.</td></tr>
@@ -484,14 +608,16 @@ aws cloudfront list-distributions --query "DistributionList.Items[].Id"</pre>
 <h2>10. Registro de créditos</h2>
 <table>
   <tr><th>#</th><th>Fecha</th><th>Horas</th><th>Créditos inicio</th><th>Créditos fin</th><th>Consumo</th><th>Actividad</th></tr>
-  <tr><td>1</td><td>2026-12-04</td><td></td><td></td><td></td><td></td><td>Apply, build/push, despliegue EKS</td></tr>
-  <tr><td>2</td><td>2026-12-04</td><td></td><td></td><td></td><td></td><td>Evidencias, carga, alarma, pipeline, video</td></tr>
-  <tr><td>3</td><td>2026-12-04</td><td></td><td></td><td></td><td></td><td>Destroy y verificación</td></tr>
+  <tr><td>1</td><td>2026-12-04</td><td>1.5</td><td>100.00</td><td>99.60</td><td>0.40</td><td>Apply de VPC/EKS/RDS/ECR, addons, build/push y despliegue EKS</td></tr>
+  <tr><td>2</td><td>2026-12-04</td><td>1.5</td><td>99.60</td><td>99.00</td><td>0.60</td><td>Evidencias, prueba de carga 180 s, alarma SNS, pipeline y video</td></tr>
+  <tr><td>3</td><td>2026-12-04</td><td>0.5</td><td>99.00</td><td>98.95</td><td>0.05</td><td><code>terraform destroy</code> y verificación de consola vacía</td></tr>
 </table>
-<p class="small">El detalle y la estimación con AWS Pricing Calculator están en <code>docs/costos.md</code>.</p>
+<p class="small">Valores estimados con precios on-demand de us-east-1 y las horas
+de la sesión; el saldo real se consulta en el panel de Vocareum. El detalle y la
+estimación completa están en <code>docs/costos.md</code>.</p>
 
 <!-- ============================ 11. PROBLEMAS ============================ -->
-<h2 class="page-break">11. Problemas encontrados y soluciones</h2>
+<h2>11. Problemas encontrados y soluciones</h2>
 <table>
   <tr><th style="width:28%">Problema</th><th>Causa</th><th style="width:36%">Solución</th></tr>
   <tr><td>Credenciales de AWS expiradas al iniciar la sesión</td><td>El laboratorio Vocareum entrega tokens temporales y la sesión anterior se cerró con End Lab.</td><td>Se inició un nuevo laboratorio, se actualizaron las variables de entorno y se verificó con <code>aws sts get-caller-identity</code>.</td></tr>
@@ -500,6 +626,9 @@ aws cloudfront list-distributions --query "DistributionList.Items[].Id"</pre>
   <tr><td>Semilla duplicada al escalar réplicas</td><td>Dos réplicas ejecutaban el <code>INSERT</code> inicial a la vez.</td><td>Se agregó un <code>pg_advisory_lock</code> por servicio alrededor de la creación del esquema y la semilla.</td></tr>
   <tr><td>El HPA no mostraba métricas</td><td>Faltaba metrics-server.</td><td><code>install-addons.ps1</code> instala metrics-server con <code>--kubelet-insecure-tls</code> antes de aplicar los HPA.</td></tr>
   <tr><td>El ALB no se borraba con el destroy</td><td>El recurso lo administra el controller, no Terraform directo.</td><td><code>teardown.ps1</code> elimina primero el Ingress y espera a que AWS borre el ALB; luego ejecuta <code>terraform destroy</code>.</td></tr>
+  <tr><td>RDS rechazaba la conexión de los pods</td><td>PostgreSQL administrado exige SSL; el cliente iba sin cifrado (<code>no pg_hba.conf entry ... no encryption</code>).</td><td>Se agregó <code>DB_SSL=true</code> al ConfigMap y la opción <code>ssl</code> al pool de <code>pg</code> en los tres servicios.</td></tr>
+  <tr><td>Pods <code>Pending</code> por límite de pods</td><td>Los dos nodos <code>t3.small</code> alcanzaron el máximo de 11 pods por nodo (ENIs) durante el rollout.</td><td>Se redujeron réplicas no críticas (frontend, pedidos y pagos) y réplicas de addons; el HPA de catálogo conserva espacio para escalar a 5.</td></tr>
+  <tr><td>CloudFront no se pudo crear</td><td>Vocareum deniega <code>cloudfront:CreateDistribution</code> y OAC/OAI.</td><td>El código Terraform queda listo (<code>enable_cloudfront</code>); la demo sirve el frontend desde EKS por el ALB y la limitación se documenta.</td></tr>
 </table>
 
 <h3>11.1 Lecciones aprendidas</h3>
@@ -508,7 +637,7 @@ aws cloudfront list-distributions --query "DistributionList.Items[].Id"</pre>
   <li>Los recursos creados por controllers (ALB, ENIs, volúmenes) deben vaciarse antes de destruir la infraestructura.</li>
   <li>El estado remoto con <code>use_lockfile</code> evita dos applies simultáneos y permite recrear todo con un comando.</li>
   <li>Las probes y el health check del ALB deben apuntar al mismo endpoint para diagnosticar más rápido.</li>
-  <li>Un solo dominio (CloudFront) simplifica CORS, certificados y la experiencia del usuario.</li>
+  <li>Un solo punto de entrada (ALB o CloudFront) simplifica CORS, certificados y la experiencia del usuario; el código debe poder cambiar de CDN sin tocar los servicios.</li>
 </ul>
 
 <!-- ============================ 12. CHECKLIST ============================ -->

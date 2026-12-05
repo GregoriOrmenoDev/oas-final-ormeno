@@ -2,7 +2,7 @@
 # ECR: un repositorio por microservicio.
 # ---------------------------------------------------------------------------
 locals {
-  services = ["catalog-service", "order-service", "payment-service"]
+  services = ["catalog-service", "order-service", "payment-service", "frontend"]
 }
 
 resource "aws_ecr_repository" "service" {

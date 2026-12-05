@@ -64,12 +64,16 @@ output "frontend_bucket" {
   value = local.bucket_name
 }
 
+output "cloudfront_enabled" {
+  value = var.enable_cloudfront
+}
+
 output "cloudfront_distribution_id" {
-  value = var.alb_dns_name != "" ? aws_cloudfront_distribution.frontend[0].id : ""
+  value = (var.enable_cloudfront && var.alb_dns_name != "") ? aws_cloudfront_distribution.frontend[0].id : ""
 }
 
 output "cloudfront_domain_name" {
-  value = var.alb_dns_name != "" ? aws_cloudfront_distribution.frontend[0].domain_name : ""
+  value = (var.enable_cloudfront && var.alb_dns_name != "") ? aws_cloudfront_distribution.frontend[0].domain_name : ""
 }
 
 output "alb_dns_name" {

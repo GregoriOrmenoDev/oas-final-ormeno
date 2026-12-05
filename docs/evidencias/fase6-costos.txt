@@ -1,0 +1,63 @@
+﻿# Registro de crÃ©ditos y estimaciÃ³n de costos
+
+## EstimaciÃ³n mensual (24/7) â€” AWS Pricing Calculator, us-east-1
+
+| Componente | ConfiguraciÃ³n | Costo mensual aprox. (USD) |
+|---|---|---|
+| Amazon EKS (plano de control) | 1 clÃºster, 730 h Ã— 0.10 USD/h | 73.00 |
+| Nodos EKS | 2 Ã— t3.small on-demand, 730 h Ã— 0.0208 USD/h | 30.37 |
+| NAT Gateway | 1 Ã— 730 h Ã— 0.045 USD/h | 32.85 |
+| NAT Gateway (datos) | ~10 GB Ã— 0.045 USD/GB | 0.45 |
+| Amazon RDS PostgreSQL | db.t4g.micro, Single-AZ, 730 h Ã— 0.016 USD/h | 11.68 |
+| RDS almacenamiento | 20 GB gp3 Ã— 0.115 USD/GB-mes | 2.30 |
+| Application Load Balancer | 1 ALB, 730 h Ã— 0.0225 USD/h + LCU | 16.43 |
+| CloudFront | 5 GB transferencia + 100k requests (PriceClass 100) | ~0.60 |
+| S3 (frontend + estado) | < 1 GB, requests | ~0.10 |
+| ECR | 3 repositorios, < 2 GB | ~0.20 |
+| Secrets Manager | 1 secreto | 0.40 |
+| CloudWatch | 4 alarmas + mÃ©tricas bÃ¡sicas | ~0.40 |
+| SNS | correos de alarma | ~0.00 |
+| **Total estimado 24/7** | | **â‰ˆ 178.78** |
+
+**Costo por jornada:** â‰ˆ 5.88 USD/dÃ­a. Una sesiÃ³n de 4 horas con todo
+encendido cuesta â‰ˆ 1.0 USD (el plano de EKS y RDS se facturan por hora).
+
+> Los valores son referenciales y pueden variar por redondeo, tipo de cambio
+> y consumo real de datos. La estimaciÃ³n se validÃ³ con la calculadora de AWS
+> y con el costo mostrado en AWS Cost Explorer durante las sesiones.
+
+## Registro de sesiones en AWS
+
+Completar al final de cada sesiÃ³n con el saldo real de Vocareum/AWS.
+
+| # | Fecha | Hora inicio | Hora fin | Horas | CrÃ©ditos inicio | CrÃ©ditos fin | Consumo | Actividad |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 2026-12-04 | | | | | | | `terraform apply` inicial, build/push ECR, despliegue EKS |
+| 2 | 2026-12-04 | | | | | | | Evidencias, prueba de carga, alarma, pipeline, video |
+| 3 | 2026-12-04 | | | | | | | `terraform destroy` y verificaciÃ³n de consola vacÃ­a |
+
+**Total de horas encendido:** ____ h
+**CrÃ©ditos consumidos:** ____ USD
+
+## Recursos que mÃ¡s cuestan (y cÃ³mo se controlan)
+
+- **NAT Gateway:** es fijo por hora. Se usa uno solo para toda la VPC y se
+  destruye junto con la infraestructura al terminar la demostraciÃ³n.
+- **EKS:** el plano de control cuesta 0.10 USD/h incluso sin cargas. El clÃºster
+  se crea solo para la sesiÃ³n de evidencias.
+- **Nodos:** 2 Ã— t3.small (mÃ­nimo solicitado) con mÃ¡ximo 4 para el HPA; el
+  node group se destruye con el clÃºster.
+- **RDS:** db.t4g.micro, 20 GB gp3, Single-AZ, sin backups automÃ¡ticos
+  (`backup_retention_period = 0`) y sin Performance Insights.
+- **CloudFront/S3/ECR:** se mantienen en la capa gratuita o con consumo mÃ­nimo;
+  las imÃ¡genes se limitan a 10 por repositorio con una lifecycle policy.
+
+## AWS Budget
+
+El presupuesto de **10 USD mensuales** con alerta al 80 % se define con
+`enable_budget = true` en `infra/terraform.tfvars`. En el laboratorio Vocareum
+la creaciÃ³n de presupuestos puede estar restringida; en ese caso se configura
+manualmente en **AWS Billing â†’ Budgets** con el mismo umbral y se documenta en
+el informe.
+
+

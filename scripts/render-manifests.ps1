@@ -4,7 +4,8 @@ param(
   [string]$RepoRoot = (Resolve-Path "$PSScriptRoot\..").Path
 )
 
-$ErrorActionPreference = "Stop"
+# PowerShell 5.1 convierte stderr de comandos nativos en ErrorRecord; con EAP=Stop eso aborta el script. Usamos Continue y validamos $LASTEXITCODE.
+$ErrorActionPreference = "Continue"
 
 Push-Location (Join-Path $RepoRoot "infra")
 try {
@@ -22,6 +23,7 @@ $map = @{
   "__ECR_CATALOG__" = $repos."catalog-service"
   "__ECR_ORDER__"   = $repos."order-service"
   "__ECR_PAYMENT__" = $repos."payment-service"
+  "__ECR_FRONTEND__" = $repos."frontend"
   "__IMAGE_TAG__"   = $Tag
   "__DB_HOST__"     = $DbHost
 }

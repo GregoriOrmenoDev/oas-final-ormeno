@@ -3,7 +3,8 @@ param(
   [string]$RepoRoot = (Resolve-Path "$PSScriptRoot\..").Path
 )
 
-$ErrorActionPreference = "Stop"
+# PowerShell 5.1 convierte stderr de comandos nativos en ErrorRecord; con EAP=Stop eso aborta el script. Usamos Continue y validamos $LASTEXITCODE.
+$ErrorActionPreference = "Continue"
 
 Push-Location (Join-Path $RepoRoot "infra")
 try {
@@ -28,5 +29,13 @@ foreach ($svc in $services) {
   if ($LASTEXITCODE -ne 0) { throw "push de $svc fallo" }
 }
 
+$url = $repos.frontend
+Write-Host "==> Build frontend -> ${url}:${Tag}"
+docker build -t "${url}:${Tag}" (Join-Path $RepoRoot "frontend")
+if ($LASTEXITCODE -ne 0) { throw "build de frontend fallo" }
+docker push "${url}:${Tag}"
+if ($LASTEXITCODE -ne 0) { throw "push de frontend fallo" }
+
 Write-Host "==> Imagenes publicadas con tag $Tag"
 foreach ($svc in $services) { Write-Host "  $($repos.$svc):$Tag" }
+Write-Host "  $($repos.frontend):$Tag"

@@ -4,7 +4,8 @@ param(
   [switch]$SkipFrontend
 )
 
-$ErrorActionPreference = "Stop"
+# PowerShell 5.1 convierte stderr de comandos nativos en ErrorRecord; con EAP=Stop eso aborta el script. Usamos Continue y validamos $LASTEXITCODE.
+$ErrorActionPreference = "Continue"
 
 function Get-TfOutput([string]$Name) {
   Push-Location (Join-Path $RepoRoot "infra")
@@ -60,7 +61,7 @@ if ($LASTEXITCODE -ne 0 -or -not (kubectl -n andesbloom get secret andesbloom-db
 Write-Host "==> Desplegando microservicios, HPA, PDB e Ingress"
 kubectl apply -f $rendered
 
-foreach ($svc in @("catalog-service", "order-service", "payment-service")) {
+foreach ($svc in @("catalog-service", "order-service", "payment-service", "frontend")) {
   Write-Host "==> Esperando rollout de $svc"
   kubectl -n andesbloom rollout status "deployment/$svc" --timeout=300s
   if ($LASTEXITCODE -ne 0) { throw "rollout de $svc fallo" }
@@ -76,42 +77,53 @@ for ($i = 0; $i -lt 60; $i++) {
 if (-not $albDns) { throw "El ALB no obtuvo DNS. Revisa kubectl -n andesbloom describe ingress andesbloom-ingress" }
 Write-Host "ALB: http://$albDns"
 
-Write-Host "==> Segunda fase de Terraform: CloudFront (OAC) + alarma 5XX del ALB"
-$albArn = aws elbv2 describe-load-balancers --region $region --names andesbloom-alb --query "LoadBalancers[0].LoadBalancerArn" --output text
-if ($LASTEXITCODE -ne 0 -or -not $albArn -or $albArn -eq "None") {
-  throw "No se encontro el ALB andesbloom-alb en el balanceador"
-}
-$albSuffix = ($albArn -split ":loadbalancer/")[1]
-
-Push-Location (Join-Path $RepoRoot "infra")
-try {
-  terraform apply -auto-approve -input=false `
-    -var "alb_dns_name=$albDns" `
-    -var "alb_arn_suffix=$albSuffix"
-  if ($LASTEXITCODE -ne 0) { throw "terraform apply (CloudFront) fallo" }
-  $bucket = terraform output -raw frontend_bucket
-  $distId = terraform output -raw cloudfront_distribution_id
-  $cfDomain = terraform output -raw cloudfront_domain_name
-} finally {
-  Pop-Location
-}
-
-if (-not $SkipFrontend) {
-  Write-Host "==> Subiendo frontend a s3://$bucket"
-  aws s3 sync (Join-Path $RepoRoot "frontend") "s3://$bucket" --delete `
-    --exclude "Dockerfile" --exclude "nginx.conf" --exclude ".dockerignore"
-  if ($LASTEXITCODE -ne 0) { throw "s3 sync fallo" }
-
-  if ($distId) {
-    Write-Host "==> Invalidando CloudFront $distId"
-    aws cloudfront create-invalidation --distribution-id $distId --paths "/*" | Out-Null
+$cfEnabled = Get-TfOutput "cloudfront_enabled"
+if ($cfEnabled -eq "true") {
+  Write-Host "==> Segunda fase de Terraform: CloudFront (OAC) + alarma 5XX del ALB"
+  $albArn = aws elbv2 describe-load-balancers --region $region --names andesbloom-alb --query "LoadBalancers[0].LoadBalancerArn" --output text
+  if ($LASTEXITCODE -ne 0 -or -not $albArn -or $albArn -eq "None") {
+    throw "No se encontro el ALB andesbloom-alb en el balanceador"
   }
+  $albSuffix = ($albArn -split ":loadbalancer/")[1]
+
+  Push-Location (Join-Path $RepoRoot "infra")
+  try {
+    terraform apply -auto-approve -input=false `
+      -var "alb_dns_name=$albDns" `
+      -var "alb_arn_suffix=$albSuffix"
+    if ($LASTEXITCODE -ne 0) { throw "terraform apply (CloudFront) fallo" }
+    $bucket = terraform output -raw frontend_bucket
+    $distId = terraform output -raw cloudfront_distribution_id
+    $cfDomain = terraform output -raw cloudfront_domain_name
+  } finally {
+    Pop-Location
+  }
+
+  if (-not $SkipFrontend) {
+    Write-Host "==> Subiendo frontend a s3://$bucket"
+    aws s3 sync (Join-Path $RepoRoot "frontend") "s3://$bucket" --delete `
+      --exclude "Dockerfile" --exclude "nginx.conf" --exclude ".dockerignore"
+    if ($LASTEXITCODE -ne 0) { throw "s3 sync fallo" }
+
+    if ($distId) {
+      Write-Host "==> Invalidando CloudFront $distId"
+      aws cloudfront create-invalidation --distribution-id $distId --paths "/*" | Out-Null
+    }
+  }
+} else {
+  Write-Host "==> CloudFront deshabilitado (enable_cloudfront=false): el frontend se sirve desde EKS por el ALB"
+  $cfDomain = $albDns
 }
 
 Write-Host ""
 Write-Host "==== LISTO ===="
-Write-Host "Frontend CloudFront : https://$cfDomain"
+if ($cfEnabled -eq "true") {
+  Write-Host "Frontend CloudFront : https://$cfDomain"
+  Write-Host "Swagger-less API    : https://$cfDomain/api/products"
+} else {
+  Write-Host "Frontend (ALB)      : http://$albDns"
+  Write-Host "Swagger-less API    : http://$albDns/api/products"
+}
 Write-Host "ALB directo         : http://$albDns"
-Write-Host "Swagger-less API    : https://$cfDomain/api/products"
 Write-Host ""
 Write-Host "Verifica: kubectl -n andesbloom get pods,hpa,ingress"

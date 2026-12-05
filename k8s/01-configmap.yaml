@@ -10,6 +10,7 @@ data:
   DB_PORT: "5432"
   DB_NAME: "andesbloom"
   DB_USER: "andes_admin"
+  DB_SSL: "true"
   CATALOG_URL: "http://catalog-service:80"
   PAYMENT_URL: "http://payment-service:80"
   APP_VERSION: "v1.0.0"

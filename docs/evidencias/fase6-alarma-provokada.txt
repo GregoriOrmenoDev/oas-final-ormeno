@@ -1,0 +1,11 @@
+﻿{
+    "name": "ap10-andesbloom-rds-cpu-alta",
+    "state": "ALARM",
+    "reason": "Prueba controlada AP10: se fuerza el estado ALARM para validar SNS",
+    "metric": "CPUUtilization",
+    "threshold": 70.0,
+    "actions": true,
+    "subscriptions": [
+        "arn:aws:sns:us-east-1:730335284122:ap10-andesbloom-alerts"
+    ]
+}

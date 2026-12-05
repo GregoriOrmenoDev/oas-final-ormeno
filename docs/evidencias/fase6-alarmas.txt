@@ -1,0 +1,39 @@
+﻿[
+    {
+        "name": "ap10-andesbloom-alb-5xx",
+        "state": "OK",
+        "metric": "HTTPCode_ELB_5XX_Count",
+        "threshold": 5.0
+    },
+    {
+        "name": "ap10-andesbloom-rds-conexiones-altas",
+        "state": "OK",
+        "metric": "DatabaseConnections",
+        "threshold": 80.0
+    },
+    {
+        "name": "ap10-andesbloom-rds-cpu-alta",
+        "state": "OK",
+        "metric": "CPUUtilization",
+        "threshold": 70.0
+    },
+    {
+        "name": "ap10-andesbloom-rds-storage-bajo",
+        "state": "OK",
+        "metric": "FreeStorageSpace",
+        "threshold": 2000000000.0
+    }
+]
+[
+    {
+        "protocol": "email",
+        "endpoint": "gregori.ormeno@vallegrande.edu.pe",
+        "confirmed": "arn:aws:sns:us-east-1:730335284122:ap10-andesbloom-alerts:f20a01a5-7738-4b58-bc16-c5097748dc6a"
+    },
+    {
+        "protocol": "email",
+        "endpoint": "tu-correo@vallegrande.edu.pe",
+        "confirmed": "PendingConfirmation"
+    }
+]
+

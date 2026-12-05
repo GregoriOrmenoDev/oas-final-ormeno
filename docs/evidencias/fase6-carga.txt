@@ -1,0 +1,19 @@
+Carga http://andesbloom-alb-1159928490.us-east-1.elb.amazonaws.com durante 180s con 60 workers
+t=15s req=8014 ok=6128 fail=1886 p95=150ms
+t=30s req=16883 ok=12494 fail=4389 p95=129ms
+t=45s req=25907 ok=18885 fail=7022 p95=123ms
+t=60s req=34424 ok=24945 fail=9479 p95=125ms
+t=75s req=43290 ok=31214 fail=12076 p95=125ms
+t=90s req=52262 ok=37567 fail=14695 p95=124ms
+t=105s req=61231 ok=43912 fail=17319 p95=123ms
+t=120s req=69949 ok=50083 fail=19866 p95=123ms
+t=135s req=78822 ok=56357 fail=22465 p95=123ms
+t=150s req=87730 ok=62650 fail=25080 p95=123ms
+t=165s req=96793 ok=69056 fail=27737 p95=123ms
+---- Resultado ----
+Duracion   : 180s
+Requests   : 104955
+OK / Fallos: 74829 / 30126
+p50 / p95  : 98ms / 124ms
+
+exit=1

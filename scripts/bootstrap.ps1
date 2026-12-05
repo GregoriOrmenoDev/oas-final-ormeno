@@ -2,7 +2,8 @@ param(
   [string]$RepoRoot = (Resolve-Path "$PSScriptRoot\..").Path
 )
 
-$ErrorActionPreference = "Stop"
+# PowerShell 5.1 convierte stderr de comandos nativos en ErrorRecord; con EAP=Stop eso aborta el script. Usamos Continue y validamos $LASTEXITCODE.
+$ErrorActionPreference = "Continue"
 
 # ---------------------------------------------------------------------------
 # Bootstrap del estado remoto.
@@ -20,36 +21,42 @@ $accountId = aws sts get-caller-identity --query Account --output text
 if ($LASTEXITCODE -ne 0 -or -not $accountId) { throw "No hay credenciales AWS validas" }
 
 $bucket = "oas-ap10-ormeno-tfstate-$accountId"
+$frontendBucket = "andesbloom-frontend-$accountId"
 
-Write-Host "==> Verificando bucket de estado remoto s3://$bucket"
-aws s3api head-bucket --bucket $bucket 2>$null
-if ($LASTEXITCODE -ne 0) {
-  Write-Host "==> Creando bucket de estado remoto"
-  if ($region -eq "us-east-1") {
-    aws s3api create-bucket --bucket $bucket --region $region | Out-Null
-  } else {
-    aws s3api create-bucket --bucket $bucket --region $region `
-      --create-bucket-configuration LocationConstraint=$region | Out-Null
+function Ensure-Bucket([string]$Name) {
+  aws s3api head-bucket --bucket $Name 2>$null
+  if ($LASTEXITCODE -ne 0) {
+    Write-Host "==> Creando bucket $Name"
+    if ($region -eq "us-east-1") {
+      aws s3api create-bucket --bucket $Name --region $region | Out-Null
+    } else {
+      aws s3api create-bucket --bucket $Name --region $region `
+        --create-bucket-configuration LocationConstraint=$region | Out-Null
+    }
+    if ($LASTEXITCODE -ne 0) { throw "No se pudo crear el bucket $Name" }
   }
-  if ($LASTEXITCODE -ne 0) { throw "No se pudo crear el bucket de estado" }
+
+  aws s3api put-bucket-versioning --bucket $Name `
+    --versioning-configuration Status=Enabled
+  if ($LASTEXITCODE -ne 0) { throw "No se pudo activar el versionado de $Name" }
+
+  $encryptionFile = Join-Path $env:TEMP "ap10-bucket-encryption.json"
+  '{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"AES256"}}]}' |
+    Set-Content -Path $encryptionFile -Encoding ascii
+  aws s3api put-bucket-encryption --bucket $Name `
+    --server-side-encryption-configuration "file://$($encryptionFile -replace '\\','/')"
+  if ($LASTEXITCODE -ne 0) { throw "No se pudo activar el cifrado de $Name" }
+  Remove-Item $encryptionFile -Force -ErrorAction SilentlyContinue
+
+  aws s3api put-public-access-block --bucket $Name `
+    --public-access-block-configuration 'BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true'
+  if ($LASTEXITCODE -ne 0) { throw "No se pudo bloquear el acceso publico de $Name" }
 }
 
-Write-Host "==> Aplicando versionado, cifrado y bloqueo de acceso publico"
-aws s3api put-bucket-versioning --bucket $bucket `
-  --versioning-configuration Status=Enabled
-if ($LASTEXITCODE -ne 0) { throw "No se pudo activar el versionado" }
-
-$encryptionFile = Join-Path $env:TEMP "ap10-bucket-encryption.json"
-'{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"AES256"}}]}' |
-  Set-Content -Path $encryptionFile -Encoding ascii
-aws s3api put-bucket-encryption --bucket $bucket `
-  --server-side-encryption-configuration "file://$($encryptionFile -replace '\\','/')"
-if ($LASTEXITCODE -ne 0) { throw "No se pudo activar el cifrado" }
-Remove-Item $encryptionFile -Force -ErrorAction SilentlyContinue
-
-aws s3api put-public-access-block --bucket $bucket `
-  --public-access-block-configuration 'BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true'
-if ($LASTEXITCODE -ne 0) { throw "No se pudo bloquear el acceso publico" }
+Write-Host "==> Verificando bucket de estado remoto s3://$bucket"
+Ensure-Bucket $bucket
+Write-Host "==> Verificando bucket del frontend s3://$frontendBucket"
+Ensure-Bucket $frontendBucket
 
 $backend = @"
 bucket       = "$bucket"

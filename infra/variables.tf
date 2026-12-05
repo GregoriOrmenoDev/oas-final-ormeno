@@ -138,6 +138,12 @@ variable "alb_dns_name" {
   default     = ""
 }
 
+variable "enable_cloudfront" {
+  description = "Crear CloudFront + OAC frontend (false en laboratorios que bloquean cloudfront:Create*)"
+  type        = bool
+  default     = true
+}
+
 variable "alb_arn_suffix" {
   description = "Sufijo ARN del ALB para la alarma 5XX (fase 2)"
   type        = string

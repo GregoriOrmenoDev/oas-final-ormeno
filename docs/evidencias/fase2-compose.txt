@@ -1,0 +1,7 @@
+﻿NAME                  IMAGE                              COMMAND                  SERVICE           CREATED          STATUS                    PORTS
+andesbloom-catalog    oas-final-ormeno-catalog-service   "docker-entrypoint.sÔÇª"   catalog-service   42 minutes ago   Up 42 minutes (healthy)   0.0.0.0:3001->3000/tcp, [::]:3001->3000/tcp
+andesbloom-frontend   oas-final-ormeno-frontend          "/docker-entrypoint.ÔÇª"   frontend          42 minutes ago   Up 41 minutes (healthy)   0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
+andesbloom-orders     oas-final-ormeno-order-service     "docker-entrypoint.sÔÇª"   order-service     42 minutes ago   Up 42 minutes (healthy)   0.0.0.0:3002->3000/tcp, [::]:3002->3000/tcp
+andesbloom-payments   oas-final-ormeno-payment-service   "docker-entrypoint.sÔÇª"   payment-service   42 minutes ago   Up 42 minutes (healthy)   0.0.0.0:3003->3000/tcp, [::]:3003->3000/tcp
+andesbloom-postgres   postgres:16-alpine                 "docker-entrypoint.sÔÇª"   postgres          42 minutes ago   Up 42 minutes (healthy)   0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp
+

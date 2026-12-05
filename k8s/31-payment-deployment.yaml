@@ -9,14 +9,14 @@ metadata:
     app.kubernetes.io/part-of: andesbloom
     version: v1
 spec:
-  replicas: 2
+  replicas: 1
   minReadySeconds: 5
   revisionHistoryLimit: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
-      maxSurge: 1
-      maxUnavailable: 0
+      maxSurge: 0
+      maxUnavailable: 1
   selector:
     matchLabels:
       app: payment-service
@@ -31,6 +31,8 @@ spec:
       terminationGracePeriodSeconds: 20
       securityContext:
         runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
         seccompProfile:
           type: RuntimeDefault
       topologySpreadConstraints:

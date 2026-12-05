@@ -1,0 +1,9 @@
+﻿GET http://andesbloom-alb-1159928490.us-east-1.elb.amazonaws.com/api/products
+{"value":[{"id":1,"name":"Ramo de rosas rojas","description":"12 rosas rojas con follaje","price":89.9,"stock":25,"created_at":"2026-12-05T00:13:27.461Z"},{"id":2,"name":"Arreglo primaveral","description":"Girasoles y margaritas","price":119.9,"stock":15,"created_at":"2026-12-05T00:13:27.461Z"},{"id":3,"name":"Orquídea en maceta","description":"Phalaenopsis blanca","price":149.9,"stock":10,"created_at":"2026-12-05T00:13:27.461Z"},{"id":4,"name":"Caja de tulipanes","description":"Tulipanes surtidos","price":99.9,"stock":20,"created_at":"2026-12-05T00:13:27.461Z"}],"Count":4}
+GET http://andesbloom-alb-1159928490.us-east-1.elb.amazonaws.com/api/version
+{"service":"catalog-service","version":"v1.0.0","pod":"catalog-service-5885bdf46b-gw6tv"}
+GET http://andesbloom-alb-1159928490.us-east-1.elb.amazonaws.com/api/products/1
+{"id":1,"name":"Ramo de rosas rojas","description":"12 rosas rojas con follaje","price":89.9,"stock":25,"created_at":"2026-12-05T00:13:27.461Z"}
+GET http://andesbloom-alb-1159928490.us-east-1.elb.amazonaws.com/ (frontend)
+HTTP 200 Â· 4390 bytes
+

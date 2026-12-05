@@ -35,7 +35,7 @@ resource "aws_s3_bucket_public_access_block" "frontend" {
 }
 
 resource "aws_cloudfront_origin_access_control" "frontend" {
-  count = var.alb_dns_name != "" ? 1 : 0
+  count = (var.enable_cloudfront && var.alb_dns_name != "") ? 1 : 0
 
   name                              = "andesbloom-oac"
   description                       = "OAC para el bucket privado del frontend"
@@ -45,7 +45,7 @@ resource "aws_cloudfront_origin_access_control" "frontend" {
 }
 
 resource "aws_s3_bucket_policy" "frontend" {
-  count  = var.alb_dns_name != "" ? 1 : 0
+  count  = (var.enable_cloudfront && var.alb_dns_name != "") ? 1 : 0
   bucket = local.bucket_name
 
   policy = jsonencode({
@@ -66,7 +66,7 @@ resource "aws_s3_bucket_policy" "frontend" {
 }
 
 resource "aws_cloudfront_distribution" "frontend" {
-  count = var.alb_dns_name != "" ? 1 : 0
+  count = (var.enable_cloudfront && var.alb_dns_name != "") ? 1 : 0
 
   enabled             = true
   is_ipv6_enabled     = true

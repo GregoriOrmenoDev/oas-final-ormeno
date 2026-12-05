@@ -12,7 +12,7 @@ spec:
     kind: Deployment
     name: catalog-service
   minReplicas: 2
-  maxReplicas: 6
+  maxReplicas: 5
   behavior:
     scaleUp:
       stabilizationWindowSeconds: 30

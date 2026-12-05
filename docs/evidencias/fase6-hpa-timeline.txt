@@ -1,0 +1,11 @@
+﻿20:09:08 | catalog-service   Deployment/catalog-service   cpu: 6%/60%   2     5     2     55m | pods=2
+20:09:31 | catalog-service   Deployment/catalog-service   cpu: 294%/60%   2     5     2     56m | pods=2
+20:09:55 | catalog-service   Deployment/catalog-service   cpu: 263%/60%   2     5     2     56m | pods=4
+20:10:18 | catalog-service   Deployment/catalog-service   cpu: 196%/60%   2     5     4     56m | pods=5
+20:10:39 | catalog-service   Deployment/catalog-service   cpu: 187%/60%   2     5     5     57m | pods=5
+20:11:02 | catalog-service   Deployment/catalog-service   cpu: 152%/60%   2     5     5     57m | pods=5
+20:11:28 | catalog-service   Deployment/catalog-service   cpu: 150%/60%   2     5     5     58m | pods=5
+20:11:51 | catalog-service   Deployment/catalog-service   cpu: 145%/60%   2     5     5     58m | pods=5
+20:12:17 | catalog-service   Deployment/catalog-service   cpu: 133%/60%   2     5     5     58m | pods=5
+20:12:40 | catalog-service   Deployment/catalog-service   cpu: 71%/60%   2     5     5     59m | pods=5
+20:13:02 | catalog-service   Deployment/catalog-service   cpu: 6%/60%   2     5     5     59m | pods=5

@@ -1,0 +1,38 @@
+﻿[
+    {
+        "name": "andesbloom/order-service",
+        "uri": "730335284122.dkr.ecr.us-east-1.amazonaws.com/andesbloom/order-service"
+    },
+    {
+        "name": "andesbloom/frontend",
+        "uri": "730335284122.dkr.ecr.us-east-1.amazonaws.com/andesbloom/frontend"
+    },
+    {
+        "name": "andesbloom/catalog-service",
+        "uri": "730335284122.dkr.ecr.us-east-1.amazonaws.com/andesbloom/catalog-service"
+    },
+    {
+        "name": "andesbloom/payment-service",
+        "uri": "730335284122.dkr.ecr.us-east-1.amazonaws.com/andesbloom/payment-service"
+    }
+]
+[
+    {
+        "tag": null,
+        "pushed": "2026-12-04T19:12:03.763000-05:00",
+        "size": 63393268
+    },
+    {
+        "tag": null,
+        "pushed": "2026-12-04T19:16:45.013000-05:00",
+        "size": 1848
+    },
+    {
+        "tag": [
+            "v1.0.0"
+        ],
+        "pushed": "2026-12-04T19:16:45.406000-05:00",
+        "size": 63393268
+    }
+]
+

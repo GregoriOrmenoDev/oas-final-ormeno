@@ -1,0 +1,72 @@
+﻿== Caso de uso 1: catalogo por el ALB ==
+GET http://andesbloom-alb-1159928490.us-east-1.elb.amazonaws.com/api/products
+Producto 1: Ramo de rosas rojas | stock=25 | precio=89.9
+
+== Caso de uso 2: crear pedido (order -> catalog + payment) ==
+POST http://andesbloom-alb-1159928490.us-east-1.elb.amazonaws.com/api/orders
+{
+    "id":  1,
+    "customer_name":  "Lucia Ramos",
+    "customer_email":  "lucia@example.com",
+    "total":  329.7,
+    "status":  "paid",
+    "created_at":  "2026-12-05T01:03:34.556Z",
+    "items":  [
+                  {
+                      "product_id":  1,
+                      "product_name":  "Ramo de rosas rojas",
+                      "unit_price":  89.9,
+                      "quantity":  1
+                  },
+                  {
+                      "product_id":  2,
+                      "product_name":  "Arreglo primaveral",
+                      "unit_price":  119.9,
+                      "quantity":  2
+                  }
+              ],
+    "payment":  {
+                    "id":  1,
+                    "order_id":  1,
+                    "amount":  329.7,
+                    "method":  "simulated",
+                    "status":  "approved",
+                    "created_at":  "2026-12-05T01:03:34.602Z"
+                }
+}
+
+== Caso de uso 3: consultar pedido ==
+GET http://andesbloom-alb-1159928490.us-east-1.elb.amazonaws.com/api/orders/1
+{
+    "id":  1,
+    "customer_name":  "Lucia Ramos",
+    "customer_email":  "lucia@example.com",
+    "total":  329.7,
+    "status":  "paid",
+    "created_at":  "2026-12-05T01:03:34.556Z",
+    "items":  [
+                  {
+                      "product_id":  1,
+                      "product_name":  "Ramo de rosas rojas",
+                      "unit_price":  89.9,
+                      "quantity":  1
+                  },
+                  {
+                      "product_id":  2,
+                      "product_name":  "Arreglo primaveral",
+                      "unit_price":  119.9,
+                      "quantity":  2
+                  }
+              ]
+}
+
+== Caso de uso 4: stock actualizado ==
+Producto 1 antes=25 despues=24
+
+== Caso de uso 5: version desplegada ==
+GET http://andesbloom-alb-1159928490.us-east-1.elb.amazonaws.com/api/version
+{
+    "service":  "catalog-service",
+    "version":  "v1.0.0",
+    "pod":  "catalog-service-5885bdf46b-gw6tv"
+}

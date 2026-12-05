@@ -7,17 +7,18 @@ horizontal, con tu voz, sin música que tape la explicación. Ten a mano:
 - Consola AWS en `us-east-1` (EKS, RDS, CloudFront, CloudWatch, SNS).
 - GitHub: repositorio y pestaña **Actions**.
 - Terminal en `oas-final-ormeno/` con AWS CLI y kubectl autenticados.
-- La URL de CloudFront que imprime `deploy.ps1`.
+- La URL del ALB: `http://andesbloom-alb-1159928490.us-east-1.elb.amazonaws.com`.
 
 > Regla de oro: cada cosa que digas debe verse en pantalla. Si algo no se ve,
-> no lo menciones.
+> no lo menciones. En el laboratorio Vocareum CloudFront está bloqueado: el
+> frontend se sirve por el **ALB** y así se demuestra. 
 
 ---
 
 ## 0:00–0:35 · Presentación
 
-- “Buenos días, soy **Gregori Mitchel Ormeño Sánchez**, código de estudiante
-  **\_\_\_\_**, y este es mi caso **AndesBloom** para la práctica S13 AP10.”
+- "Buenos días, soy **Gregori Mitchel Ormeño Sánchez** y este es mi caso
+  **AndesBloom** para la práctica S13 AP10."
 - “AndesBloom es una floristería online en Lima. El problema es que hoy los
   pedidos se toman por WhatsApp, el stock se descuadra y no hay forma de saber
   qué se vendió. La solución es una tienda web con catálogo, pedidos y pagos
@@ -29,21 +30,24 @@ horizontal, con tu voz, sin música que tape la explicación. Ten a mano:
 Recorre con el cursor, en este orden, y muestra al lado la consola real:
 
 1. **Usuarios** → navegador.
-2. **CloudFront + OAC** → consola CloudFront: distribución con origen S3 y
-   comportamiento `/api/*` hacia el ALB.
-3. **S3 privado** → “Block all public access: On”.
+2. **CloudFront + OAC** → muestra `infra/frontend.tf` y explica: el diseño usa
+   S3 privado + CloudFront con OAC, pero Vocareum deniega
+   `cloudfront:CreateDistribution`; por eso la demo usa el ALB y el código queda
+   listo con `enable_cloudfront = true`.
+3. **S3 privado** → consola S3: bloqueo de acceso público activo (el bucket
+   existe aunque CloudFront esté desactivado).
 4. **VPC 2 AZ** → consola VPC: subredes públicas y privadas en `us-east-1a` y
    `us-east-1b`, un NAT Gateway.
 5. **EKS `andesbloom-eks`** → consola EKS y luego terminal:
    `kubectl -n andesbloom get deploy,pods,svc,hpa,ingress`.
    Nombra los tres Deployments reales: `catalog-service`, `order-service`,
-   `payment-service`.
+   `payment-service`, más el `frontend`.
 6. **RDS PostgreSQL** → consola RDS: `andesbloom-db`, “Publicly accessible: No”,
    subred privada, 20 GB gp3, Single-AZ.
-7. **ECR** → tres repositorios `andesbloom/catalog-service`, `order-service`,
-   `payment-service` con la imagen `v1.0.0`.
+7. **ECR** → cuatro repositorios `andesbloom/catalog-service`, `order-service`,
+   `payment-service` y `frontend` con la imagen `v1.0.0`.
 8. **Secrets Manager** → secreto `ap10/andesbloom/db` (no muestres el valor).
-9. **CloudWatch + SNS** → tres alarmas y el tema `ap10-andesbloom-alerts` con tu
+9. **CloudWatch + SNS** → cuatro alarmas y el tema `ap10-andesbloom-alerts` con tu
    correo confirmado.
 
 ## 2:00–3:00 · Pipeline CI/CD
@@ -62,26 +66,29 @@ Recorre con el cursor, en este orden, y muestra al lado la consola real:
 
 ## 3:00–4:15 · Casos de uso en la URL de CloudFront
 
-Abre `https://<id>.cloudfront.net` y demuestra **de punta a punta**:
+Abre `http://andesbloom-alb-1159928490.us-east-1.elb.amazonaws.com` y demuestra
+**de punta a punta**:
 
 1. **Catálogo:** se ven productos, precios y stock (llamada `GET /api/products`).
 2. **Crear pedido:** agrega 2 productos, completa nombre y correo, confirma.
    El pedido queda **pagado**; muestra el ID.
 3. **Consultar pedido:** pestaña “Pedidos”, busca el ID y muestra ítems, total y
    pago.
-4. **Actualizar stock:** en consola,
-   `Invoke-RestMethod -Method Put https://<id>.cloudfront.net/api/products/1/stock -ContentType application/json -Body '{"stock":50}'`
+4. **Actualizar stock:** en terminal,
+   `Invoke-RestMethod -Method Put http://andesbloom-alb-1159928490.us-east-1.elb.amazonaws.com/api/products/1/stock -ContentType application/json -Body '{"stock":25}'`
    y refresca el catálogo.
 5. **Versión:** señala la insignia `catalog · v1.0.0` que viene de
    `GET /api/version`.
 
-> Este caso atraviesa los tres microservicios: frontend → CloudFront → ALB →
-> `order-service` → `catalog-service` y `payment-service` → RDS.
+> Este caso atraviesa los tres microservicios: navegador → ALB →
+> `order-service` → `catalog-service` y `payment-service` → RDS. En una cuenta
+> con CloudFront habilitado, el mismo flujo entra por `*.cloudfront.net`.
 
 ## 4:15–5:15 · HPA y disponibilidad
 
 - En una terminal: `kubectl -n andesbloom get hpa`.
-- Lanza la carga: `node load-test/load.js https://<id>.cloudfront.net 180 20`.
+- Lanza la carga (solo lecturas, no consume stock):
+  `node load-test/load.js http://andesbloom-alb-1159928490.us-east-1.elb.amazonaws.com 120 80 read`.
 - En otra terminal: `kubectl -n andesbloom get hpa -w` y muestra cómo suben las
   réplicas de `catalog-service` y `order-service`.
 - Menciona el PDB: `kubectl -n andesbloom get pdb` (`minAvailable: 1`) y que un
@@ -119,7 +126,8 @@ Abre `https://<id>.cloudfront.net` y demuestra **de punta a punta**:
 
 - [ ] Duración entre 6:00 y 8:00.
 - [ ] Se ve tu nombre y el nombre **AndesBloom**.
-- [ ] Se ve la URL `*.cloudfront.net` en la barra del navegador.
+- [ ] Se ve la URL del ALB (`...elb.amazonaws.com`) en la barra del navegador y
+      se explica la limitación de CloudFront en Vocareum.
 - [ ] Se ve el pipeline y el tag de imagen real.
 - [ ] Se ve el HPA con más de 2 réplicas.
 - [ ] Se ve la alarma y el correo de SNS.

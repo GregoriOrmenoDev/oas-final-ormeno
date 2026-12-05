@@ -109,7 +109,7 @@
   </div>
   <div class="meta">
     <div><b>Estudiante</b> Gregori Mitchel Ormeño Sánchez</div>
-    <div><b>Código</b> ____________________</div>
+    <div><b>Curso</b> OAS · S13 AP10</div>
     <div><b>Curso</b> OAS — Orquestadores y Automatización de Software</div>
     <div><b>Actividad</b> S13 · AP10 · Práctica calificada final</div>
     <div><b>Región AWS</b> us-east-1</div>
@@ -600,7 +600,7 @@ aws cloudfront list-distributions --query "DistributionList.Items[].Id"</pre>
   <tr><th style="width:24%">ADR</th><th>Decisión</th><th style="width:30%">Consecuencia principal</th></tr>
   <tr><td><b>ADR-001</b><br>Fronteras de microservicios</td><td>Tres servicios por capacidad de negocio: catálogo/stock, pedidos y pagos. <code>order-service</code> orquesta a los otros dos por HTTP.</td><td>Escalado y despliegue independientes; mayor complejidad operativa y consistencia eventual si falla el pago.</td></tr>
   <tr><td><b>ADR-002</b><br>Base de datos y reparto</td><td>Una instancia RDS PostgreSQL 16 con tres esquemas (<code>catalog</code>, <code>orders</code>, <code>payments</code>); cada servicio solo escribe el suyo.</td><td>Costo mínimo y una sola credencial; punto único de falla y aislamiento lógico, no físico.</td></tr>
-  <tr><td><b>ADR-003</b><br>Exposición y CI/CD</td><td>Un ALB Ingress por rutas detrás de CloudFront (OAC) y pipeline GitHub Actions con OIDC y tag por SHA.</td><td>Un dominio y sin CORS; el ALB es punto único de entrada y OIDC depende de permisos IAM.</td></tr>
+  <tr><td><b>ADR-003</b><br>Exposición y CI/CD</td><td>Un ALB Ingress por rutas delante de los servicios (CloudFront + OAC definidos en Terraform para una cuenta con permisos) y pipeline GitHub Actions con OIDC y tag por SHA.</td><td>Un dominio y sin CORS; el ALB es punto único de entrada y OIDC depende de permisos IAM.</td></tr>
 </table>
 <p class="small">Los tres documentos completos están en <code>docs/adr/</code>, con contexto, opciones, decisión, consecuencias y costo.</p>
 

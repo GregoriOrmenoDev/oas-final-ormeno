@@ -7,7 +7,6 @@ ALB en el laboratorio Vocareum por bloqueo de CloudFront), todo con Terraform,
 GitHub Actions, HPA y monitoreo con CloudWatch/SNS.
 
 - **Estudiante:** Gregori Mitchel Ormeño Sánchez
-- **Código de estudiante:** _completar (dato del aula)_
 - **Caso:** AndesBloom, floristería online en Lima
 - **Región:** `us-east-1`
 - **Clúster EKS:** `andesbloom-eks`

@@ -1,11 +1,12 @@
 // Prueba de carga sin dependencias: Node 18+ (fetch nativo).
-// Uso: node load-test/load.js http://<alb-o-cloudfront> 180 20
+// Uso: node load-test/load.js http://<alb-o-cloudfront> 180 20 [mixed|read]
 //   duracionSegundos=180, concurrencia=20
-// Genera carga sobre /api/products (catalog-service) y crea pedidos
-// para ejercitar la comunicacion catalog -> order -> payment.
+//   modo "read" = solo GET /api/products (no consume stock); "mixed" (default)
+//   agrega 30% de POST /api/orders para ejercitar catalog -> order -> payment.
 const base = (process.argv[2] || "http://localhost:8080").replace(/\/$/, "");
 const duration = Number(process.argv[3] || 180);
 const concurrency = Number(process.argv[4] || 20);
+const mode = (process.argv[5] || "mixed").toLowerCase();
 const endAt = Date.now() + duration * 1000;
 
 let ok = 0;
@@ -55,12 +56,12 @@ function percentile(p) {
 }
 
 const started = Date.now();
-console.log(`Carga ${base} durante ${duration}s con ${concurrency} workers`);
+console.log(`Carga ${base} durante ${duration}s con ${concurrency} workers (modo ${mode})`);
 
 const workers = [];
 for (let i = 0; i < concurrency; i++) {
   // 70% lecturas, 30% pedidos (los pedidos recorren 2 microservicios).
-  workers.push(i % 10 < 7 ? catalogWorker() : orderWorker());
+  workers.push(mode === "read" || i % 10 < 7 ? catalogWorker() : orderWorker());
 }
 
 const timer = setInterval(() => {

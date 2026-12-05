@@ -474,9 +474,10 @@ frontend. La autenticación es OIDC: no hay llaves de acceso en GitHub.
 <div class="evidence">
   <div class="evidence-title">Evidencia 5.1 · Pipeline ejecutado</div>
   <pre>workflow: build-and-deploy (push a main)        conclusion: success
+run: https://github.com/GregoriOrmenoDev/oas-final-ormeno/actions/runs/47450499533
 job "Preflight (OIDC configurado)"              success
 job "Build y push (matrix service)"             skipped
-job "Desplegar en EKS"                          skipped
+job "Desplegar en EKS"                          skipped</pre>
 
 # Vocareum: iam:CreateRole y el proveedor OIDC están bloqueados.
 # Sin AWS_ROLE_ARN el preflight termina en verde y los jobs de AWS se omiten.

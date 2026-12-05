@@ -11,7 +11,7 @@ GitHub Actions, HPA y monitoreo con CloudWatch/SNS.
 - **Región:** `us-east-1`
 - **Clúster EKS:** `andesbloom-eks`
 - **Repositorio:** https://github.com/GregoriOrmenoDev/oas-final-ormeno
-- **Video (6–8 min):** _pegar aquí el enlace de YouTube no listado o Drive_
+- **Video (6–8 min):** https://youtu.be/hr9S8jqkq9Y
 - **Informe:** [`docs/informe.pdf`](docs/informe.pdf)
 - **Diagrama:** [`docs/arquitectura.png`](docs/arquitectura.png) · [`docs/arquitectura.drawio`](docs/arquitectura.drawio)
 - **Caso y ADR:** [`docs/caso.md`](docs/caso.md) · [`docs/adr/`](docs/adr/) · [`docs/costos.md`](docs/costos.md)
